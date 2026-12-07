@@ -1,0 +1,37 @@
+{
+  "id": "bab_1",
+  "objek": [
+    {
+      "id": "b1_obj_hp",
+      "nama": "[teks]",
+      "teks": "[teks]",
+      "efek": {}
+    }
+  ],
+  "keputusan": {
+    "id": "b1_keputusan",
+    "pilihan": [
+      {
+        "id": "b1_pilihan_1",
+        "teks": "[teks]",
+        "reaksi": "[teks]",
+        "efek": {},
+        "syaratTerkunci": {}
+      },
+      {
+        "id": "b1_pilihan_2",
+        "teks": "[teks]",
+        "reaksi": "[teks]",
+        "efek": {},
+        "syaratTerkunci": {}
+      },
+      {
+        "id": "b1_pilihan_3",
+        "teks": "[teks]",
+        "reaksi": "[teks]",
+        "efek": {},
+        "syaratTerkunci": {}
+      }
+    ]
+  }
+}

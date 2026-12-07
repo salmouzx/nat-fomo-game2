@@ -1,0 +1,17 @@
+{
+  "indikator": [
+    {
+      "id": "indikator_satu",
+      "nama": "[teks]",
+      "nilaiAwal": 3
+    }
+  ],
+  "flag": {},
+  "ending": [
+    {
+      "id": "ending_satu",
+      "syarat": {},
+      "debrief": "[teks]"
+    }
+  ]
+}
