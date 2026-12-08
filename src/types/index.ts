@@ -1,11 +1,13 @@
 export type {
+  DebriefConfig,
   EndingConfig,
   FlagMap,
   GameData,
   IndikatorConfig,
   NilaiIndikator,
+  RentangIndikator,
   SyaratKondisi,
-} from './game';
+} from './game.ts';
 
 export type {
   BabData,
@@ -13,4 +15,20 @@ export type {
   KeputusanBab,
   ObjekBab,
   PilihanKeputusan,
-} from './bab';
+} from './bab.ts';
+
+export type {
+  AturanSkor,
+  MekanikData,
+  MekanikItem,
+} from './mekanik.ts';
+
+export type {
+  GblDebugState,
+  ValidateGameDataInput,
+  ValidateGameDataOptions,
+  ValidationCategory,
+  ValidationIssue,
+  ValidationResult,
+  ValidationSummary,
+} from './validator.ts';

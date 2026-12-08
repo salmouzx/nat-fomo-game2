@@ -1,11 +1,18 @@
 {
   "id": "bab_1",
+  "judul": "[teks]",
   "objek": [
     {
       "id": "b1_obj_hp",
       "nama": "[teks]",
       "teks": "[teks]",
-      "efek": {}
+      "wajib": true,
+      "sekali": true,
+      "efek": {
+        "indikator": {
+          "indikator_satu": 1
+        }
+      }
     }
   ],
   "keputusan": {
@@ -16,21 +23,27 @@
         "teks": "[teks]",
         "reaksi": "[teks]",
         "efek": {},
-        "syaratTerkunci": {}
+        "syaratTerkunci": {},
+        "alasanTerkunci": "[teks]",
+        "lanjutKe": "m1"
       },
       {
         "id": "b1_pilihan_2",
         "teks": "[teks]",
         "reaksi": "[teks]",
         "efek": {},
-        "syaratTerkunci": {}
+        "syaratTerkunci": {},
+        "alasanTerkunci": "[teks]",
+        "lanjutKe": "m1"
       },
       {
         "id": "b1_pilihan_3",
         "teks": "[teks]",
         "reaksi": "[teks]",
         "efek": {},
-        "syaratTerkunci": {}
+        "syaratTerkunci": {},
+        "alasanTerkunci": "[teks]",
+        "lanjutKe": "ending_satu"
       }
     ]
   }

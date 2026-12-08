@@ -1,4 +1,28 @@
 {
   "id": "m1",
-  "teks": "[teks]"
+  "judul": "[teks]",
+  "teks": "[teks]",
+  "durasi": 60,
+  "aturanSkor": {
+    "benar": 10,
+    "salah": 0,
+    "bonusCepat": 5,
+    "batasLulus": 10
+  },
+  "hint": [
+    "[teks]"
+  ],
+  "item": [
+    {
+      "id": "m1_item_1",
+      "pertanyaan": "[teks]",
+      "opsi": [
+        "[teks]",
+        "[teks]"
+      ],
+      "jawabanBenar": 0,
+      "penjelasan": "[teks]"
+    }
+  ],
+  "lanjutKe": "ending_satu"
 }

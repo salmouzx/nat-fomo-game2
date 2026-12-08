@@ -3,15 +3,37 @@
     {
       "id": "indikator_satu",
       "nama": "[teks]",
-      "nilaiAwal": 3
+      "nilaiAwal": 3,
+      "min": 0,
+      "max": 5
     }
   ],
   "flag": {},
   "ending": [
     {
       "id": "ending_satu",
-      "syarat": {},
-      "debrief": "[teks]"
+      "judul": "[teks]",
+      "syarat": {
+        "indikator": {
+          "indikator_satu": {
+            "min": 0,
+            "max": 5
+          }
+        }
+      },
+      "debriefId": "debrief_satu"
+    }
+  ],
+  "debrief": [
+    {
+      "id": "debrief_satu",
+      "refleksi": "[teks]",
+      "tandaBahaya": [
+        "[teks]"
+      ],
+      "tips": [
+        "[teks]"
+      ]
     }
   ]
 }
