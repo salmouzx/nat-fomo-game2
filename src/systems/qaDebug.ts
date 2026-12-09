@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import './qaDebug.css';
+import { planSceneJump } from './qaHelpers.ts';
 import { validateGameData } from './validator.ts';
 import type {
   GblDebugState,
@@ -12,6 +13,23 @@ import type {
 
 type QaTabId = 'validasi' | 'state' | 'alur' | 'alat';
 
+interface IndikatorControlRefs {
+  min: number;
+  max: number;
+  badge: HTMLSpanElement;
+  minusBtn: HTMLButtonElement;
+  slider: HTMLInputElement;
+  plusBtn: HTMLButtonElement;
+}
+
+interface StateTabRefs {
+  indikatorControls: Map<string, IndikatorControlRefs>;
+  flagListContainer: HTMLDivElement;
+  flagCheckboxes: Map<string, HTMLInputElement>;
+  renderedFlagSignature: string;
+  endingContainer: HTMLDivElement;
+}
+
 interface QaOverlaySession {
   game: Phaser.Game;
   debugState: GblDebugState;
@@ -19,6 +37,8 @@ interface QaOverlaySession {
   isOpen: boolean;
   notice: string;
   unsubscribeState: (() => void) | null;
+  stateTabRefs: StateTabRefs | null;
+  alurPosisiEl: HTMLParagraphElement | null;
   root: HTMLDivElement;
   toggleBtn: HTMLButtonElement;
   drawer: HTMLElement;
@@ -42,38 +62,6 @@ function isTypingTarget(target: EventTarget | null): boolean {
     tag === 'SELECT' ||
     target.isContentEditable
   );
-}
-
-function resolveTargetSceneKey(
-  game: Phaser.Game,
-  tipe: PosisiAlur['tipe'],
-  id: string,
-): string | null {
-  const registeredKeys = game.scene.scenes.map((scene) => scene.sys.settings.key);
-  const exact = registeredKeys.find(
-    (key) => key.toLowerCase() === id.toLowerCase(),
-  );
-  if (exact) {
-    return exact;
-  }
-
-  const defaultMap: Record<PosisiAlur['tipe'], string[]> = {
-    menu: ['MainMenuScene'],
-    bab: ['BabScene', 'GameplayScene', 'ExploreScene'],
-    mekanik: ['MekanikScene', 'MinigameScene'],
-    ending: ['EndingScene', 'DebriefScene'],
-  };
-
-  for (const candidate of defaultMap[tipe]) {
-    const found = registeredKeys.find(
-      (key) => key.toLowerCase() === candidate.toLowerCase(),
-    );
-    if (found) {
-      return found;
-    }
-  }
-
-  return null;
 }
 
 function findTargetData(
@@ -258,6 +246,134 @@ function renderValidasiTab(session: QaOverlaySession): void {
   session.bodyEl.append(warnSection);
 }
 
+function renderFlagListInPlace(
+  session: QaOverlaySession,
+  refs: StateTabRefs,
+): void {
+  const store = session.debugState.state;
+  if (!store) return;
+  const snapshot = store.getSnapshot();
+  const flagEntries = Object.entries(snapshot.flag);
+  const signature = flagEntries.map(([k]) => k).join('\0');
+
+  if (signature === refs.renderedFlagSignature) {
+    for (const [flagId, val] of flagEntries) {
+      const cb = refs.flagCheckboxes.get(flagId);
+      if (cb && cb.checked !== val) {
+        cb.checked = val;
+      }
+    }
+    return;
+  }
+
+  refs.renderedFlagSignature = signature;
+  refs.flagCheckboxes.clear();
+  refs.flagListContainer.replaceChildren();
+
+  if (flagEntries.length === 0) {
+    refs.flagListContainer.append(
+      createEl('p', 'gbl-qa-muted', 'Belum ada flag aktif di state.'),
+    );
+    return;
+  }
+
+  for (const [flagId, val] of flagEntries) {
+    const row = createEl('div', 'gbl-qa-row');
+    const label = createEl('label', 'gbl-qa-row-label');
+    label.style.display = 'flex';
+    label.style.alignItems = 'center';
+    label.style.gap = '8px';
+    label.style.cursor = 'pointer';
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = val;
+    checkbox.addEventListener('change', () => {
+      store.setFlag(flagId, checkbox.checked, 'qa');
+    });
+    refs.flagCheckboxes.set(flagId, checkbox);
+
+    label.append(checkbox, document.createTextNode(flagId));
+
+    const delBtn = createEl('button', 'gbl-qa-btn gbl-qa-btn--sm', 'Hapus');
+    delBtn.type = 'button';
+    delBtn.addEventListener('click', () => {
+      store.hapusFlag(flagId, 'qa');
+    });
+
+    row.append(label, delBtn);
+    refs.flagListContainer.append(row);
+  }
+}
+
+function renderEndingCardInPlace(
+  session: QaOverlaySession,
+  refs: StateTabRefs,
+): void {
+  const store = session.debugState.state;
+  refs.endingContainer.replaceChildren();
+  if (!store) return;
+
+  const hasilEnding = store.evaluasiEnding();
+  if (!hasilEnding) {
+    refs.endingContainer.append(
+      createEl(
+        'p',
+        'gbl-qa-muted',
+        'Belum ada ending yang syaratnya terpenuhi pada state saat ini.',
+      ),
+    );
+    return;
+  }
+
+  const card = createEl('div', 'gbl-qa-ending-card');
+  card.append(
+    createEl(
+      'div',
+      'gbl-qa-row-label',
+      `${hasilEnding.ending.id} — ${hasilEnding.ending.judul}`,
+    ),
+    createEl(
+      'div',
+      'gbl-qa-row-meta',
+      `Debrief: ${hasilEnding.ending.debriefId}`,
+    ),
+  );
+  if (hasilEnding.debrief) {
+    card.append(createEl('p', 'gbl-qa-muted', hasilEnding.debrief.refleksi));
+  }
+  refs.endingContainer.append(card);
+}
+
+/**
+ * Memperbarui nilai kontrol tab State dan posisi alur secara in-place
+ * agar slider, tombol, dan input fokus tidak terputus saat state berubah.
+ */
+function syncLiveStateUi(session: QaOverlaySession): void {
+  const store = session.debugState.state;
+  if (!store || !session.isOpen) return;
+
+  const snapshot = store.getSnapshot();
+
+  if (session.activeTab === 'state' && session.stateTabRefs) {
+    const refs = session.stateTabRefs;
+    for (const [indId, ctrl] of refs.indikatorControls.entries()) {
+      const currentVal = snapshot.indikator[indId] ?? ctrl.min;
+      ctrl.badge.textContent = `${currentVal} / ${ctrl.max}`;
+      if (ctrl.slider.value !== String(currentVal)) {
+        ctrl.slider.value = String(currentVal);
+      }
+      ctrl.minusBtn.disabled = currentVal <= ctrl.min;
+      ctrl.plusBtn.disabled = currentVal >= ctrl.max;
+    }
+
+    renderFlagListInPlace(session, refs);
+    renderEndingCardInPlace(session, refs);
+  } else if (session.activeTab === 'alur' && session.alurPosisiEl) {
+    session.alurPosisiEl.textContent = `Posisi state saat ini: ${snapshot.posisi.tipe} / ${snapshot.posisi.id}`;
+  }
+}
+
 function renderStateTab(session: QaOverlaySession): void {
   const store = session.debugState.state;
   if (!store) {
@@ -271,6 +387,7 @@ function renderStateTab(session: QaOverlaySession): void {
 
   const snapshot = store.getSnapshot();
   const gameData = store.getGameData();
+  const indikatorControls = new Map<string, IndikatorControlRefs>();
 
   // Indikator (0-5)
   const indSection = createEl('section', 'gbl-qa-section');
@@ -298,14 +415,12 @@ function renderStateTab(session: QaOverlaySession): void {
     const top = createEl('div', 'gbl-qa-indikator-top');
     const labelText =
       ind.nama && ind.nama !== '[teks]' ? `${ind.nama} (${ind.id})` : ind.id;
-    top.append(
-      createEl('span', 'gbl-qa-indikator-name', labelText),
-      createEl(
-        'span',
-        'gbl-qa-badge gbl-qa-badge--info',
-        `${currentVal} / ${max}`,
-      ),
+    const badge = createEl(
+      'span',
+      'gbl-qa-badge gbl-qa-badge--info',
+      `${currentVal} / ${max}`,
     );
+    top.append(createEl('span', 'gbl-qa-indikator-name', labelText), badge);
 
     const controls = createEl('div', 'gbl-qa-indikator-controls');
     const minusBtn = createEl('button', 'gbl-qa-btn gbl-qa-btn--sm', '−');
@@ -332,6 +447,15 @@ function renderStateTab(session: QaOverlaySession): void {
       store.ubahIndikator(ind.id, 1, 'qa');
     });
 
+    indikatorControls.set(ind.id, {
+      min,
+      max,
+      badge,
+      minusBtn,
+      slider,
+      plusBtn,
+    });
+
     controls.append(minusBtn, slider, plusBtn);
     row.append(top, controls);
     indSection.append(row);
@@ -342,39 +466,11 @@ function renderStateTab(session: QaOverlaySession): void {
   const flagSection = createEl('section', 'gbl-qa-section');
   flagSection.append(createEl('h4', 'gbl-qa-section-title', 'Flag'));
 
-  const flagEntries = Object.entries(snapshot.flag);
-  if (flagEntries.length === 0) {
-    flagSection.append(
-      createEl('p', 'gbl-qa-muted', 'Belum ada flag aktif di state.'),
-    );
-  } else {
-    for (const [flagId, val] of flagEntries) {
-      const row = createEl('div', 'gbl-qa-row');
-      const label = createEl('label', 'gbl-qa-row-label');
-      label.style.display = 'flex';
-      label.style.alignItems = 'center';
-      label.style.gap = '8px';
-      label.style.cursor = 'pointer';
-
-      const checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
-      checkbox.checked = val;
-      checkbox.addEventListener('change', () => {
-        store.setFlag(flagId, checkbox.checked, 'qa');
-      });
-
-      label.append(checkbox, document.createTextNode(flagId));
-
-      const delBtn = createEl('button', 'gbl-qa-btn gbl-qa-btn--sm', 'Hapus');
-      delBtn.type = 'button';
-      delBtn.addEventListener('click', () => {
-        store.hapusFlag(flagId, 'qa');
-      });
-
-      row.append(label, delBtn);
-      flagSection.append(row);
-    }
-  }
+  const flagListContainer = createEl('div');
+  flagListContainer.style.display = 'flex';
+  flagListContainer.style.flexDirection = 'column';
+  flagListContainer.style.gap = '6px';
+  flagSection.append(flagListContainer);
 
   const flagForm = createEl('form', 'gbl-qa-form');
   const flagInput = createEl('input', 'gbl-qa-input');
@@ -399,35 +495,20 @@ function renderStateTab(session: QaOverlaySession): void {
   endingSection.append(
     createEl('h4', 'gbl-qa-section-title', 'Simulasi Ending Aktif'),
   );
-  const hasilEnding = store.evaluasiEnding();
-  if (!hasilEnding) {
-    endingSection.append(
-      createEl(
-        'p',
-        'gbl-qa-muted',
-        'Belum ada ending yang syaratnya terpenuhi pada state saat ini.',
-      ),
-    );
-  } else {
-    const card = createEl('div', 'gbl-qa-ending-card');
-    card.append(
-      createEl(
-        'div',
-        'gbl-qa-row-label',
-        `${hasilEnding.ending.id} — ${hasilEnding.ending.judul}`,
-      ),
-      createEl(
-        'div',
-        'gbl-qa-row-meta',
-        `Debrief: ${hasilEnding.ending.debriefId}`,
-      ),
-    );
-    if (hasilEnding.debrief) {
-      card.append(createEl('p', 'gbl-qa-muted', hasilEnding.debrief.refleksi));
-    }
-    endingSection.append(card);
-  }
+  const endingContainer = createEl('div');
+  endingSection.append(endingContainer);
   session.bodyEl.append(endingSection);
+
+  session.stateTabRefs = {
+    indikatorControls,
+    flagListContainer,
+    flagCheckboxes: new Map<string, HTMLInputElement>(),
+    renderedFlagSignature: '__uninitialized__',
+    endingContainer,
+  };
+
+  renderFlagListInPlace(session, session.stateTabRefs);
+  renderEndingCardInPlace(session, session.stateTabRefs);
 }
 
 function renderAlurTab(session: QaOverlaySession): void {
@@ -438,13 +519,13 @@ function renderAlurTab(session: QaOverlaySession): void {
   const sceneSection = createEl('section', 'gbl-qa-section');
   sceneSection.append(createEl('h4', 'gbl-qa-section-title', 'Scene Phaser'));
   if (posisi) {
-    sceneSection.append(
-      createEl(
-        'p',
-        'gbl-qa-muted',
-        `Posisi state saat ini: ${posisi.tipe} / ${posisi.id}`,
-      ),
+    const posisiEl = createEl(
+      'p',
+      'gbl-qa-muted',
+      `Posisi state saat ini: ${posisi.tipe} / ${posisi.id}`,
     );
+    session.alurPosisiEl = posisiEl;
+    sceneSection.append(posisiEl);
   }
 
   for (const scene of session.game.scene.scenes) {
@@ -596,6 +677,9 @@ function renderPanel(session: QaOverlaySession): void {
     btn.classList.toggle('gbl-qa-tab--active', tabId === session.activeTab);
   }
 
+  session.stateTabRefs = null;
+  session.alurPosisiEl = null;
+
   if (!session.isOpen) {
     return;
   }
@@ -624,7 +708,7 @@ function attachStateSubscription(session: QaOverlaySession): void {
   }
   if (session.debugState.state) {
     session.unsubscribeState = session.debugState.state.subscribe(() => {
-      renderPanel(session);
+      syncLiveStateUi(session);
     });
   }
 }
@@ -643,6 +727,11 @@ export function mountQaDebugOverlay(
     attachStateSubscription(activeSession);
     renderPanel(activeSession);
     return activeSession.controller;
+  }
+
+  if (activeSession?.unsubscribeState) {
+    activeSession.unsubscribeState();
+    activeSession.unsubscribeState = null;
   }
 
   const existing = document.getElementById('gbl-qa-root');
@@ -719,14 +808,24 @@ export function mountQaDebugOverlay(
       const payload: QaJumpPayload = { tipe, id, data: targetData };
       activeSession.game.events.emit('qa:jump', payload);
 
-      const sceneKey = resolveTargetSceneKey(activeSession.game, tipe, id);
-      if (sceneKey) {
-        activeSession.game.scene.start(sceneKey, {
+      const summaries = activeSession.game.scene.scenes.map((scene) => ({
+        key: scene.sys.settings.key,
+        active: scene.sys.isActive(),
+        paused: scene.sys.isPaused(),
+        sleeping: scene.sys.isSleeping(),
+      }));
+      const plan = planSceneJump(summaries, tipe, id);
+
+      if (plan.targetSceneKey) {
+        for (const stopKey of plan.scenesToStop) {
+          activeSession.game.scene.stop(stopKey);
+        }
+        activeSession.game.scene.start(plan.targetSceneKey, {
           targetId: id,
           fromQa: true,
           data: targetData,
         });
-        return `Berpindah ke scene "${sceneKey}" (target: ${tipe}/${id}).`;
+        return `Berpindah ke scene "${plan.targetSceneKey}" (target: ${tipe}/${id}).`;
       }
 
       return `Posisi QA diset ke ${tipe}/${id} & event "qa:jump" dipancarkan (scene target belum terdaftar di starter).`;
@@ -755,6 +854,8 @@ export function mountQaDebugOverlay(
     isOpen: false,
     notice: '',
     unsubscribeState: null,
+    stateTabRefs: null,
+    alurPosisiEl: null,
     root,
     toggleBtn,
     drawer,
