@@ -32,3 +32,13 @@ export type {
   ValidationResult,
   ValidationSummary,
 } from './validator.ts';
+
+export type {
+  CatatanRiwayatState,
+  EvaluasiEndingResult,
+  GameStateListener,
+  GameStateSnapshot,
+  GameStateStore,
+  PosisiAlur,
+  TipePosisiAlur,
+} from './state.ts';
