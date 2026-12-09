@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { preloadGameData } from '../systems/loader';
+import { mountQaDebugOverlay } from '../systems/qaDebug';
+import { initState } from '../systems/state';
 import { validateGameData } from '../systems/validator';
 import type { BabData, GameData, MekanikData } from '../types';
 
@@ -23,6 +25,8 @@ export class BootScene extends Phaser.Scene {
       mekanik: [m1],
     });
 
+    const state = initState(game) ?? undefined;
+
     const qaMode =
       new URLSearchParams(window.location.search).get('qa') === '1';
 
@@ -35,7 +39,15 @@ export class BootScene extends Phaser.Scene {
       },
       validasi,
       waktuValidasi: new Date().toISOString(),
+      state,
     };
+
+    if (qaMode) {
+      window.__GBL_DEBUG__.qa = mountQaDebugOverlay(
+        this.game,
+        window.__GBL_DEBUG__,
+      );
+    }
 
     if (!validasi.valid) {
       console.error('[GBL Validator] Validasi data gagal:', validasi.errors);

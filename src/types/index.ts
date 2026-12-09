@@ -25,6 +25,8 @@ export type {
 
 export type {
   GblDebugState,
+  QaDebugController,
+  QaJumpPayload,
   ValidateGameDataInput,
   ValidateGameDataOptions,
   ValidationCategory,

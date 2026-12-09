@@ -1,6 +1,7 @@
 import type { BabData } from './bab.ts';
 import type { GameData } from './game.ts';
 import type { MekanikData } from './mekanik.ts';
+import type { GameStateStore, PosisiAlur } from './state.ts';
 
 export type ValidationCategory =
   | 'DUPLICATE_ID'
@@ -41,6 +42,20 @@ export interface ValidateGameDataOptions {
   checkAssetExists?: (relativeAssetPath: string) => boolean;
 }
 
+export interface QaJumpPayload {
+  tipe: PosisiAlur['tipe'];
+  id: string;
+  data?: unknown;
+}
+
+export interface QaDebugController {
+  bukaPanel(): void;
+  tutupPanel(): void;
+  togglePanel(): void;
+  lompatKe(tipe: PosisiAlur['tipe'], id: string): string;
+  validasiUlang(): ValidationResult;
+}
+
 export interface GblDebugState {
   qaMode: boolean;
   data: {
@@ -50,6 +65,8 @@ export interface GblDebugState {
   };
   validasi: ValidationResult;
   waktuValidasi: string;
+  state?: GameStateStore;
+  qa?: QaDebugController;
 }
 
 declare global {
