@@ -208,6 +208,19 @@ export function createGameState(gameData: GameData): GameStateStore {
         }
       }
 
+      if (syarat.minimalIndikator) {
+        const { jumlah, min } = syarat.minimalIndikator;
+        let tercapai = 0;
+        for (const nilai of Object.values(indikator)) {
+          if (nilai >= min) {
+            tercapai += 1;
+          }
+        }
+        if (tercapai < jumlah) {
+          return false;
+        }
+      }
+
       return true;
     },
 

@@ -1,28 +1,100 @@
 {
   "id": "m1",
-  "judul": "[teks]",
-  "teks": "[teks]",
+  "tipe": "triage",
+  "judul": "Notification Triage",
+  "teks": "Pilah setiap notifikasi yang masuk ke kotak Buka sekarang, Nanti, atau Abaikan sebelum waktu habis.",
   "durasi": 60,
+  "kategori": [
+    {
+      "id": "buka",
+      "label": "Buka sekarang",
+      "sublabel": "Penting dan mendesak",
+      "warna": "#34d399"
+    },
+    {
+      "id": "nanti",
+      "label": "Nanti",
+      "sublabel": "Bisa ditunda",
+      "warna": "#fbbf24"
+    },
+    {
+      "id": "abaikan",
+      "label": "Abaikan",
+      "sublabel": "Tidak perlu",
+      "warna": "#f87171"
+    }
+  ],
+  "efekHasil": [
+    {
+      "minBenar": 4,
+      "maxBenar": 5,
+      "efek": { "indikator": { "attention": 1 } },
+      "pesan": "Hebat! Kamu fokus memilih notifikasi yang benar-benar penting."
+    },
+    {
+      "minBenar": 2,
+      "maxBenar": 3,
+      "efek": {},
+      "pesan": "Cukup baik! Masih ada beberapa notifikasi yang bisa lebih tepat dipilah."
+    },
+    {
+      "minBenar": 0,
+      "maxBenar": 1,
+      "efek": { "indikator": { "attention": -1 } },
+      "pesan": "Perhatianmu mudah teralihkan oleh notifikasi yang kurang mendesak."
+    }
+  ],
   "aturanSkor": {
-    "benar": 10,
+    "benar": 20,
     "salah": 0,
-    "bonusCepat": 5,
-    "batasLulus": 10
+    "bonusCepat": 0,
+    "batasLulus": 80
   },
   "hint": [
-    "[teks]"
+    "Prioritaskan pesan yang berkaitan langsung dengan tugas besok atau keluarga.",
+    "Konten hiburan bisa ditunda (Nanti), sedangkan promo/pemicu scroll sebaiknya diabaikan."
   ],
   "item": [
     {
       "id": "m1_item_1",
-      "pertanyaan": "[teks]",
-      "opsi": [
-        "[teks]",
-        "[teks]"
-      ],
-      "jawabanBenar": 0,
-      "penjelasan": "[teks]"
+      "pengirim": "Grup kelas",
+      "pertanyaan": "Jangan lupa, PR dikumpulkan besok pagi.",
+      "opsi": ["buka", "nanti", "abaikan"],
+      "jawabanBenar": "buka",
+      "penjelasan": "Info ini berkaitan langsung dengan tugas yang sedang Naomi kerjakan."
+    },
+    {
+      "id": "m1_item_2",
+      "pengirim": "Mika",
+      "pertanyaan": "Lihat deh video ini, lagi viral banget!",
+      "opsi": ["buka", "nanti", "abaikan"],
+      "jawabanBenar": "nanti",
+      "penjelasan": "Video bisa ditonton setelah PR selesai. Tidak ada yang hilang kalau ditunda."
+    },
+    {
+      "id": "m1_item_3",
+      "pengirim": "Aplikasi belanja",
+      "pertanyaan": "Flash sale 70%, hanya 1 jam!",
+      "opsi": ["buka", "nanti", "abaikan"],
+      "jawabanBenar": "abaikan",
+      "penjelasan": "Promo dibuat agar terasa mendesak. Naomi sedang tidak membutuhkan barang apa pun."
+    },
+    {
+      "id": "m1_item_4",
+      "pengirim": "Ibu",
+      "pertanyaan": "Naomi, sudah makan malam?",
+      "opsi": ["buka", "nanti", "abaikan"],
+      "jawabanBenar": "buka",
+      "penjelasan": "Pesan dari keluarga dan bisa dibalas dalam beberapa detik."
+    },
+    {
+      "id": "m1_item_5",
+      "pengirim": "Media sosial",
+      "pertanyaan": "15 temanmu membagikan cerita baru.",
+      "opsi": ["buka", "nanti", "abaikan"],
+      "jawabanBenar": "abaikan",
+      "penjelasan": "Notifikasi ini memancing untuk terus scroll. Jenis notifikasi ini bisa dimatikan di pengaturan."
     }
   ],
-  "lanjutKe": "ending_satu"
+  "lanjutKe": "bab_2"
 }

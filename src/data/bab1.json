@@ -1,50 +1,108 @@
 {
   "id": "bab_1",
-  "judul": "[teks]",
+  "nomor": 1,
+  "waktu": "BAB 1 · MINGGU MALAM",
+  "lokasi": "Rumah",
+  "judul": "Kamar Naomi",
+  "tema": "kamar",
+  "posisiAwalNaomi": { "x": 640, "y": 465 },
   "objek": [
     {
-      "id": "b1_obj_hp",
-      "nama": "[teks]",
-      "teks": "[teks]",
+      "id": "b1_obj_meja",
+      "nama": "Meja belajar",
+      "teks": "PR untuk besok belum selesai. Masih ada lima soal lagi.",
       "wajib": true,
       "sekali": true,
+      "posisi": { "x": 680, "y": 310 },
+      "efek": {}
+    },
+    {
+      "id": "b1_obj_hp",
+      "nama": "HP",
+      "teks": "Mika mengirim 12 pesan: video viral, gosip terbaru, dan tantangan yang sedang ramai. \"Kamu udah lihat belum?\"",
+      "wajib": true,
+      "sekali": true,
+      "posisi": { "x": 400, "y": 455 },
+      "efek": {}
+    },
+    {
+      "id": "b1_obj_laptop",
+      "nama": "Laptop",
+      "teks": "Tab media sosial masih terbuka sejak sore. Ada 30 unggahan baru.",
+      "wajib": false,
+      "sekali": true,
+      "posisi": { "x": 865, "y": 280 },
       "efek": {
-        "indikator": {
-          "indikator_satu": 1
-        }
+        "indikator": { "attention": -1 }
       }
+    },
+    {
+      "id": "b1_obj_jam",
+      "nama": "Jam dinding",
+      "teks": "Sudah pukul 20.00. Naomi biasanya tidur pukul 22.00.",
+      "wajib": false,
+      "sekali": true,
+      "posisi": { "x": 890, "y": 145 },
+      "efek": {}
+    },
+    {
+      "id": "b1_obj_kasur",
+      "nama": "Kasur",
+      "teks": "Semalam Naomi tidur larut karena menonton video. Matanya masih lelah.",
+      "wajib": false,
+      "sekali": true,
+      "posisi": { "x": 265, "y": 370 },
+      "efek": {}
     }
   ],
   "keputusan": {
     "id": "b1_keputusan",
+    "pembicara": "Mika",
+    "modeHp": true,
+    "pesanPembuka": "Naomi! Live streaming-nya udah mulai! Nonton bareng yuk, seru banget!",
+    "pertanyaan": "Mika mengajak Naomi menonton live streaming yang sedang ramai sekarang. Apa balasan Naomi?",
     "pilihan": [
       {
-        "id": "b1_pilihan_1",
-        "teks": "[teks]",
-        "reaksi": "[teks]",
-        "efek": {},
-        "syaratTerkunci": {},
-        "alasanTerkunci": "[teks]",
+        "id": "b1_pil_a",
+        "label": "A",
+        "teks": "Ikut menonton, lalu lanjut scroll video lain",
+        "reaksi": "Satu jam berlalu tanpa terasa. PR baru selesai tengah malam.",
+        "mood": "cemas",
+        "efek": {
+          "indikator": { "attention": -1, "academic": -1, "wellbeing": -1 }
+        },
         "lanjutKe": "m1"
       },
       {
-        "id": "b1_pilihan_2",
-        "teks": "[teks]",
-        "reaksi": "[teks]",
-        "efek": {},
-        "syaratTerkunci": {},
-        "alasanTerkunci": "[teks]",
+        "id": "b1_pil_b",
+        "label": "B",
+        "teks": "Membalas \"nanti\", tapi HP tetap di samping buku",
+        "reaksi": "Naomi berkali-kali mengecek HP. PR selesai, tapi lebih lama.",
+        "mood": "netral",
+        "efek": {
+          "indikator": { "attention": -1 }
+        },
         "lanjutKe": "m1"
       },
       {
-        "id": "b1_pilihan_3",
-        "teks": "[teks]",
-        "reaksi": "[teks]",
-        "efek": {},
-        "syaratTerkunci": {},
-        "alasanTerkunci": "[teks]",
-        "lanjutKe": "ending_satu"
+        "id": "b1_pil_c",
+        "label": "C",
+        "teks": "Mengaktifkan mode fokus dan membalas: \"Aku kerjakan PR dulu sampai jam 9, nanti kita bahas.\"",
+        "reaksi": "Mika membalas dengan stiker jempol. PR selesai sebelum pukul 21.00.",
+        "mood": "senang",
+        "efek": {
+          "indikator": { "attention": 1, "academic": 1 }
+        },
+        "syaratTerkunci": {
+          "indikator": {
+            "attention": { "max": 2 }
+          }
+        },
+        "alasanTerkunci": "Attention kurang dari 3",
+        "lanjutKe": "m1"
       }
-    ]
-  }
+    ],
+    "lanjutKe": "m1"
+  },
+  "lanjutKe": "m1"
 }

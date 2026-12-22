@@ -1,0 +1,106 @@
+{
+  "id": "bab_2",
+  "nomor": 2,
+  "waktu": "BAB 2 · SENIN PAGI",
+  "lokasi": "Sekolah",
+  "judul": "Ruang Kelas",
+  "tema": "kelas",
+  "posisiAwalNaomi": { "x": 540, "y": 470 },
+  "objek": [
+    {
+      "id": "b2_obj_kuis",
+      "nama": "Kertas kuis",
+      "teks": "Nilai Naomi 70. Ada tiga soal yang salah. Catatan guru: pelajari lagi sebelum ulangan.",
+      "wajib": true,
+      "sekali": true,
+      "posisi": { "x": 525, "y": 385 },
+      "efek": {}
+    },
+    {
+      "id": "b2_obj_kenji",
+      "nama": "Kenji",
+      "teks": "Kenji: \"Aku dapat 95. Kamu berapa, Naomi?\" Ia lalu memamerkan nilainya ke teman sekelas.",
+      "wajib": true,
+      "sekali": true,
+      "posisi": { "x": 790, "y": 360 },
+      "efek": {
+        "indikator": { "wellbeing": -1 }
+      }
+    },
+    {
+      "id": "b2_obj_hp",
+      "nama": "HP",
+      "teks": "Grup kelas ramai. Teman-teman memamerkan nilai kuis mereka.",
+      "wajib": false,
+      "sekali": true,
+      "posisi": { "x": 640, "y": 425 },
+      "efek": {
+        "indikator": { "attention": -1 }
+      }
+    },
+    {
+      "id": "b2_obj_papan",
+      "nama": "Papan pengumuman",
+      "teks": "Ulangan harian Senin depan. Materinya sama dengan kuis hari ini.",
+      "wajib": false,
+      "sekali": true,
+      "posisi": { "x": 1030, "y": 215 },
+      "efek": {}
+    },
+    {
+      "id": "b2_obj_buku",
+      "nama": "Buku catatan",
+      "teks": "Catatan Naomi belum lengkap. Ada dua materi yang belum ia ulang.",
+      "wajib": false,
+      "sekali": true,
+      "posisi": { "x": 965, "y": 465 },
+      "efek": {
+        "indikator": { "academic": 1 }
+      }
+    }
+  ],
+  "keputusan": {
+    "id": "b2_keputusan",
+    "pembicara": "Kenji",
+    "modeHp": false,
+    "pertanyaan": "Kenji terus membandingkan nilainya. Apa yang Naomi lakukan?",
+    "pilihan": [
+      {
+        "id": "b2_pil_a",
+        "label": "A",
+        "teks": "Ikut membandingkan nilai dengan teman-teman di grup kelas",
+        "reaksi": "Naomi menghabiskan jam istirahat membaca grup kelas dan makin merasa tertinggal.",
+        "mood": "cemas",
+        "efek": {
+          "indikator": { "attention": -1, "wellbeing": -1 }
+        },
+        "lanjutKe": "bab_3"
+      },
+      {
+        "id": "b2_pil_b",
+        "label": "B",
+        "teks": "Tidak menanggapi dan pergi ke kantin sendirian",
+        "reaksi": "Kenji bingung. Naomi menghindar, tapi tetap kepikiran nilainya.",
+        "mood": "sedih",
+        "efek": {
+          "indikator": { "social": -1 }
+        },
+        "lanjutKe": "bab_3"
+      },
+      {
+        "id": "b2_pil_c",
+        "label": "C",
+        "teks": "Mengakui nilainya belum bagus dan mengajak Kenji belajar bareng",
+        "reaksi": "Kenji setuju menjelaskan soal yang salah. Mereka janji belajar bareng sebelum ulangan.",
+        "mood": "senang",
+        "efek": {
+          "indikator": { "academic": 1, "social": 1 },
+          "flag": { "belajar_bareng": true }
+        },
+        "lanjutKe": "bab_3"
+      }
+    ],
+    "lanjutKe": "bab_3"
+  },
+  "lanjutKe": "bab_3"
+}

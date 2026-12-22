@@ -1,84 +1,65 @@
-# gbl-starter-a
+# NAT-FOMO — Gim 2 (Track A)
 
-Starter repository untuk gim petualangan naratif **Track A** berbasis **Vite**, **TypeScript**, dan **Phaser 3.90**.
+**Naomi's Attention Training to Fight FOMO** — gim edukasi petualangan naratif 2D berbasis **Vite**, **TypeScript**, dan **Phaser 3.90** yang dibangun dari repo starter `gbl-starter-a`.
+
+## Alur Gim
+
+1. **Menu Utama** (`MainMenuScene`) — Mulai, Lanjutkan (`localStorage`), Cara Bermain, Galeri Ending, Pengaturan suara.
+2. **Pembuka Komik 3 Panel** (`ComicIntroScene`) — `op_01` sampai `op_03` dengan tombol Lewati.
+3. **Bab 1: Rumah** (`bab1.json`) — Eksplorasi kamar Naomi, wajib periksa meja belajar & HP, keputusan di simulasi HP (chat Mika). Pilihan C terkunci jika `attention < 3`.
+4. **Mekanik 1: Notification Triage** (`m1.json`) — Timer 60 detik, pilah 5 notifikasi ke *Buka sekarang / Nanti / Abaikan* (drag-and-drop atau klik). Hint muncul setelah 2 salah beruntun.
+5. **Bab 2: Sekolah** (`bab2.json`) — Wajib periksa kertas kuis & Kenji. Pilihan C mengaktifkan `flag` `belajar_bareng`.
+6. **Bab 3: Ruang publik** (`bab3.json`) — Wajib periksa Sachi & dompet. Pilihan A mengaktifkan `flag` `beli_tas` yang mengurangi saldo awal Mekanik 2 menjadi Rp50.000.
+7. **Mekanik 2: Smart Budget Planner** (`m2.json`) — Timer 90 detik, susun 5 item ke *Kebutuhan / Keinginan / Tabungan* lalu Simpan anggaran.
+8. **Bab 4: Sekolah — Hari ulangan** (`bab4.json`) — Wajib periksa meja Naomi & Kenji. Pilihan C terkunci tanpa `belajar_bareng`.
+9. **Ending & Debrief** (`EndingScene`) — `end_1` (*Naomi Lebih Seimbang*), `end_2` (*Mulai Mengendalikan FOMO*), atau `end_3` (*Masih Kewalahan karena FOMO*), dilanjutkan layar Debrief (Refleksi, Tanda bahaya, Tips) dan penyimpanan Galeri Ending.
 
 ## Struktur Folder
 
-- `index.html` — Halaman utama gim Phaser 3.
-- `sprite-tool.html` — Halaman standalone **Alat Perakit Sprite** (`/sprite-tool.html`).
-- `vite.config.ts` — Konfigurasi Vite multi-page (`index.html` dan `sprite-tool.html`).
-- `src/` — Kode sumber utama aplikasi:
-  - `src/systems/` — Modul sistem gim (`loader.ts`, `state.ts`, `validator.ts`, `qaDebug.ts`, `qaDebug.css`).
-  - `src/scenes/` — Scene Phaser (`BootScene.ts`, `MainMenuScene.ts`).
-  - `src/tools/` — Alat bantu developer di browser (`spriteLayout.ts`, `spriteAssembler.ts`, `spriteAssembler.css`).
-  - `src/types/` — Definisi tipe TypeScript (`game.ts`, `bab.ts`, `mekanik.ts`, `state.ts`, `validator.ts`, `index.ts`).
-- `src/data/` — Data konten gim dalam format JSON:
-  - `game.json` — Konfigurasi indikator (0–5), flag, urutan `ending`, dan `debrief`.
-  - `babN.json` (mis. `bab1.json`) — Data bab, objek interaktif, dan keputusan.
-  - `mN.json` (mis. `m1.json`) — Data mekanik pendukung (durasi, aturan skor, hint, dan item/soal).
-- `public/assets/` — Tempat menyimpan aset gambar, spritesheet (`public/assets/sprites/`), dan audio yang direferensikan oleh JSON.
-- `tools/` — Skrip CLI utilitas dan validator (`tools/validate.ts`).
-- `tests/` — Unit test Node (`state.test.ts`, `spriteLayout.test.ts`).
+- `src/data/` — Data JSON (`game.json`, `bab1.json`–`bab4.json`, `m1.json`, `m2.json`).
+- `src/scenes/` — `BootScene`, `MainMenuScene`, `ComicIntroScene`, `BabScene`, `MekanikScene`, `EndingScene`.
+- `src/systems/` — `loader.ts`, `state.ts`, `validator.ts`, `flow.ts`, `storage.ts`, `audio.ts`, `ui.ts`, `qaDebug.ts`, `qaHelpers.ts`.
+- `src/types/` — Definisi tipe TypeScript.
+- `public/assets/` — Tempat menaruh aset **Final** dari GD (Mochi) dan MP3 audio dari LD (Sylvia).
+- `tools/validate.ts` — Validator data CLI.
+- `sprite-tool.html` — Alat perakit sprite sheet Phaser 3.
 
 ## Perintah Terminal
 
 ```bash
-# Memasang dependensi proyek
+# Pasang dependensi
 npm install
 
-# Menjalankan server pengembangan lokal
+# Jalankan server pengembangan lokal
 npm run dev
 
-# Menjalankan unit test (state engine & layout/atlas sprite)
+# Jalankan unit test
 npm test
 
-# Memvalidasi data JSON (ID ganda, tujuan lanjutKe, ketercapaian alur/ending, dan aset)
+# Validasi semua data JSON (ID ganda, lanjutKe, ketercapaian ending, aset)
 npm run validate
 
-# Memeriksa tipe TypeScript dan membangun bundle produksi (index.html + sprite-tool.html)
+# Cek tipe TypeScript & build produksi (untuk Vercel)
 npm run build
 ```
 
 ## QA Debug Mode (`?qa=1`)
 
-Saat gim dijalankan di browser, `BootScene` otomatis menginisialisasi state (`initState`), menjalankan `validateGameData()`, dan menyimpan hasilnya ke objek global `window.__GBL_DEBUG__`.
+Buka URL gim dengan tambahan `?qa=1` (contoh: `http://localhost:5173/?qa=1`) untuk:
+- Melihat hasil validator data otomatis.
+- Lompat langsung ke bab (`bab_1`–`bab_4`), mekanik (`m1`, `m2`), atau ending (`end_1`–`end_3`).
+- Mengubah nilai 5 indikator (`attention`, `academic`, `finance`, `wellbeing`, `social`) dan flag (`belajar_bareng`, `beli_tas`).
+- Menampilkan badge ID storyboard di setiap layar.
 
-- **Mode normal** (`http://localhost:5173/`): gim tampil bersih tanpa panel QA.
-- **Mode QA** (`http://localhost:5173/?qa=1`): tambahkan parameter `?qa=1` di belakang URL untuk memunculkan tombol/panel overlay **QA Debug Mode** di pojok kanan atas (bisa dibuka/dilipat juga dengan pintasan keyboard **`F9`**).
+## Integrasi Aset Final (GD & LD)
 
-Isi panel QA Debug Mode:
-1. **Validasi** — Ringkasan `totalId`, `lanjutKe`, `ending`, `aset`, daftar error/peringatan + lokasi JSON, dan tombol **Validasi Ulang**.
-2. **State** — Ubah nilai indikator (`0–5`), toggle/tambah flag uji, tombol **Reset State**, dan kartu **Simulasi Ending Aktif** secara real-time.
-3. **Alur** — Daftar Scene Phaser (Mulai/Restart) serta tombol **Lompat QA** ke target `bab`, `mekanik`, atau `ending` (memperbarui state, memancarkan event `qa:jump` di `game.events`, dan berpindah scene jika sudah terdaftar).
-4. **Alat** — Tautan cepat ke **Alat Perakit Sprite** (`/sprite-tool.html`) dan tombol **Salin Snapshot QA (JSON)**.
+Versi ini menggunakan placeholder 2D yang bersih (tanpa duplikasi tokoh di latar) agar seluruh alur bisa dimainkan dan diuji lebih dulu. Setelah aset **Final** siap dari Mochi & Sylvia, simpan ke `public/assets/` dengan nama file asli:
+- Latar kosong: `g2_bg_kamar.webp`, `g2_bg_kelas.webp`, `g2_bg_ruang_publik.webp`, `g2_bg_kelas_ulangan.webp`, `g2_bg_menu.webp`.
+- Komik pembuka: `g2_comic_op_01.webp` s.d. `g2_comic_op_03.webp`.
+- Ending: `g2_end_seimbang.webp`, `g2_end_mulai.webp`, `g2_end_kewalahan.webp`.
+- Karakter & sprite: `g2_char_[naomi|kenji|mika|sachi]_[netral|senang|cemas|sedih].png`, `g2_sprite_naomi_walk_01.png` s.d. `_04.png`.
+- Audio: `g2_bgm_[menu|rumah|sekolah|ruang_publik].mp3` dan `g2_sfx_*.mp3`.
 
-Selain lewat panel, DevTools Console tetap dapat memeriksa `window.__GBL_DEBUG__`:
-- `qaMode` — Status aktif mode QA (`true` saat `?qa=1`).
-- `data` — Seluruh data JSON yang dimuat (`game`, `bab`, `mekanik`).
-- `validasi` — Hasil validasi (`valid`, `errors`, `warnings`, `ringkasan`).
-- `waktuValidasi` — Timestamp saat validasi dijalankan.
-- `state` — Instance `GameStateStore` aktif (`getSnapshot()`, `setIndikator()`, `setFlag()`, `evaluasiEnding()`, `reset()`).
-- `qa` — Kontrol panel QA (`bukaPanel()`, `tutupPanel()`, `togglePanel()`, `lompatKe()`, `validasiUlang()`).
+## Deploy
 
-## Alat Perakit Sprite (`/sprite-tool.html`)
-
-Buka langsung di browser pada:
-
-```text
-http://localhost:5173/sprite-tool.html
-```
-
-*(atau klik tombol **Buka Alat Perakit Sprite** di tab **Alat** pada QA Debug Mode `?qa=1`).*
-
-Alur kerja cepat:
-1. Tarik & lepas beberapa file frame gambar (`PNG`, `WebP`, `SVG`, `GIF`) — atau klik **Muat Frame Contoh (4 Frame)** untuk langsung mencoba.
-2. Atur urutan/nama frame, **Sprite Key**, jumlah kolom, padding, mode ukuran sel (`Auto` / `Manual`), dan perataan.
-3. Cek hasil secara langsung pada **Preview Animasi** (atur FPS, Zoom, Play/Pause, scrub frame) dan **Preview Spritesheet**.
-4. Klik **Unduh Spritesheet (`.png`)** dan **Unduh Atlas Phaser (`.json`)**, lalu simpan ke `public/assets/sprites/`.
-5. Klik **Salin Snippet** untuk menempel kode `scene.load.atlas(...)`, `scene.anims.create(...)`, dan path aset JSON Track A ke `src/systems/loader.ts` & file JSON data.
-
-## Alur Kerja Git
-
-- Buat branch fitur baru dari `main` sebelum mengerjakan perubahan (misalnya `git checkout -b feat/nama-fitur`).
-- Pastikan `npm test`, `npm run validate`, dan `npm run build` lolos sebelum melakukan commit.
-- Ajukan **Pull Request** ke branch `main` untuk review; **jangan push langsung ke branch `main`**.
+Repo ini siap dihubungkan langsung ke **Vercel** (Framework Preset: Vite, Build Command: `npm run build`, Output Directory: `dist`).

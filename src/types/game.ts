@@ -14,21 +14,41 @@ export interface IndikatorConfig {
   nilaiAwal: NilaiIndikator;
   min?: NilaiIndikator;
   max?: NilaiIndikator;
+  warna?: string;
 }
 
 /** Peta flag status gim (true/false) berdasarkan id flag. */
 export type FlagMap = Record<string, boolean>;
 
+/** Syarat jumlah minimal indikator yang mencapai nilai tertentu. */
+export interface MinimalIndikatorSyarat {
+  jumlah: number;
+  min: NilaiIndikator;
+}
+
 /** Syarat kondisi berdasarkan nilai indikator dan/atau flag. */
 export interface SyaratKondisi {
   indikator?: Record<string, RentangIndikator>;
   flag?: FlagMap;
+  minimalIndikator?: MinimalIndikatorSyarat;
+}
+
+/** Satu panel komik pembuka. */
+export interface PanelKomikConfig {
+  id: string;
+  judul: string;
+  pembicara: string;
+  teks: string;
+  deskripsiVisual: string;
+  aset?: string;
 }
 
 /** Aturan satu ending yang dicek berurutan dari atas ke bawah. */
 export interface EndingConfig {
   id: string;
   judul: string;
+  teks?: string;
+  deskripsiVisual?: string;
   syarat: SyaratKondisi;
   debriefId: string;
   aset?: string;
@@ -38,13 +58,32 @@ export interface EndingConfig {
 export interface DebriefConfig {
   id: string;
   refleksi: string;
+  pertanyaanRefleksi?: string[];
   tandaBahaya: string[];
   tips: string[];
   aset?: string;
 }
 
+/** Metadata judul dan alur umum gim. */
+export interface GameMetaConfig {
+  judul: string;
+  subjudul: string;
+  labelTrack?: string;
+  tokohUtama?: string;
+  durasi?: string;
+  alur?: string[];
+  audio?: {
+    bgmMenu?: string;
+    sfxKlik?: string;
+    sfxNaik?: string;
+    sfxTurun?: string;
+  };
+}
+
 /** Struktur utama file src/data/game.json. */
 export interface GameData {
+  meta?: GameMetaConfig;
+  pembuka?: PanelKomikConfig[];
   indikator: IndikatorConfig[];
   flag: FlagMap;
   ending: EndingConfig[];

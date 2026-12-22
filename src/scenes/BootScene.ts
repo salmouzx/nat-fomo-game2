@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
-import { preloadGameData } from '../systems/loader';
-import { mountQaDebugOverlay } from '../systems/qaDebug';
-import { initState } from '../systems/state';
-import { validateGameData } from '../systems/validator';
-import type { BabData, GameData, MekanikData } from '../types';
+import { BAB_KEYS, MEKANIK_KEYS, preloadGameData } from '../systems/loader.ts';
+import { mountQaDebugOverlay } from '../systems/qaDebug.ts';
+import { initState } from '../systems/state.ts';
+import { validateGameData } from '../systems/validator.ts';
+import type { BabData, GameData, MekanikData } from '../types/index.ts';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -16,13 +16,31 @@ export class BootScene extends Phaser.Scene {
 
   create(): void {
     const game = this.cache.json.get('game') as GameData;
-    const bab1 = this.cache.json.get('bab1') as BabData;
-    const m1 = this.cache.json.get('m1') as MekanikData;
+
+    const babRecord: Record<string, BabData> = {};
+    const babList: BabData[] = [];
+    for (const key of BAB_KEYS) {
+      const item = this.cache.json.get(key) as BabData | undefined;
+      if (item) {
+        babRecord[key] = item;
+        babList.push(item);
+      }
+    }
+
+    const mekanikRecord: Record<string, MekanikData> = {};
+    const mekanikList: MekanikData[] = [];
+    for (const key of MEKANIK_KEYS) {
+      const item = this.cache.json.get(key) as MekanikData | undefined;
+      if (item) {
+        mekanikRecord[key] = item;
+        mekanikList.push(item);
+      }
+    }
 
     const validasi = validateGameData({
       game,
-      bab: [bab1],
-      mekanik: [m1],
+      bab: babList,
+      mekanik: mekanikList,
     });
 
     const state = initState(game) ?? undefined;
@@ -34,8 +52,8 @@ export class BootScene extends Phaser.Scene {
       qaMode,
       data: {
         game,
-        bab: { bab1 },
-        mekanik: { m1 },
+        bab: babRecord,
+        mekanik: mekanikRecord,
       },
       validasi,
       waktuValidasi: new Date().toISOString(),

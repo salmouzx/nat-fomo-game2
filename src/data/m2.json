@@ -1,0 +1,109 @@
+{
+  "id": "m2",
+  "tipe": "budget",
+  "judul": "Smart Budget Planner",
+  "teks": "Susun anggaran sampai akhir bulan dengan menempatkan lima item ke kolom Kebutuhan, Keinginan, atau Tabungan, lalu tekan Simpan anggaran.",
+  "durasi": 90,
+  "saldo": {
+    "awal": 300000,
+    "flagPengurang": "beli_tas",
+    "awalJikaFlag": 50000,
+    "alasanPengurang": "Saldo berkurang karena Naomi membeli tas di Bab 3."
+  },
+  "kategori": [
+    {
+      "id": "butuh",
+      "label": "Kebutuhan",
+      "sublabel": "Wajib untuk sekolah",
+      "warna": "#34d399"
+    },
+    {
+      "id": "ingin",
+      "label": "Keinginan",
+      "sublabel": "Boleh ditunda",
+      "warna": "#f472b6"
+    },
+    {
+      "id": "tabung",
+      "label": "Tabungan",
+      "sublabel": "Dana cadangan",
+      "warna": "#fbbf24"
+    }
+  ],
+  "efekHasil": [
+    {
+      "minBenar": 4,
+      "maxBenar": 5,
+      "harusSaldoTidakMinus": true,
+      "efek": { "indikator": { "finance": 1 } },
+      "pesan": "Anggaran rapi dan saldo tetap aman sampai akhir bulan!"
+    },
+    {
+      "minBenar": 2,
+      "maxBenar": 3,
+      "harusSaldoTidakMinus": true,
+      "efek": {},
+      "pesan": "Cukup baik, tapi beberapa pos masih bisa diprioritaskan lebih tepat."
+    },
+    {
+      "minBenar": 0,
+      "maxBenar": 5,
+      "harusSaldoTidakMinus": false,
+      "efek": { "indikator": { "finance": -1 } },
+      "pesan": "Saldo minus atau terlalu banyak pos yang keliru. Utamakan kebutuhan dan tabungan."
+    }
+  ],
+  "aturanSkor": {
+    "benar": 20,
+    "salah": 0,
+    "bonusCepat": 0,
+    "batasLulus": 80
+  },
+  "hint": [
+    "Dahulukan biaya sekolah dan barang rusak yang dipakai setiap hari.",
+    "Barang viral dan minuman kafe masuk kategori Keinginan — sisihkan Dana cadangan ke Tabungan."
+  ],
+  "item": [
+    {
+      "id": "m2_item_1",
+      "pertanyaan": "Ongkos ke sekolah sampai akhir bulan",
+      "harga": 50000,
+      "opsi": ["butuh", "ingin", "tabung"],
+      "jawabanBenar": "butuh",
+      "penjelasan": "Naomi harus tetap bisa berangkat ke sekolah setiap hari."
+    },
+    {
+      "id": "m2_item_2",
+      "pertanyaan": "Sepatu sekolah baru",
+      "harga": 150000,
+      "opsi": ["butuh", "ingin", "tabung"],
+      "jawabanBenar": "butuh",
+      "penjelasan": "Sepatu lama sudah rusak dan dipakai setiap hari."
+    },
+    {
+      "id": "m2_item_3",
+      "pertanyaan": "Tas edisi terbatas yang viral",
+      "harga": 250000,
+      "opsi": ["butuh", "ingin", "tabung"],
+      "jawabanBenar": "ingin",
+      "penjelasan": "Tas Naomi masih bisa dipakai. Label edisi terbatas membuat barang terasa harus dibeli sekarang."
+    },
+    {
+      "id": "m2_item_4",
+      "pertanyaan": "Minuman di kafe viral",
+      "harga": 60000,
+      "opsi": ["butuh", "ingin", "tabung"],
+      "jawabanBenar": "ingin",
+      "penjelasan": "Boleh sesekali, asal tidak memotong uang untuk kebutuhan."
+    },
+    {
+      "id": "m2_item_5",
+      "pertanyaan": "Dana cadangan",
+      "harga": 50000,
+      "opsi": ["butuh", "ingin", "tabung"],
+      "jawabanBenar": "tabung",
+      "penjelasan": "Uang untuk keperluan mendadak, misalnya mencetak tugas atau ongkos tambahan."
+    }
+  ],
+  "lanjutKe": "bab_4"
+}

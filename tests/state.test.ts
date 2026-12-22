@@ -168,6 +168,24 @@ test('evaluasiEnding mengikuti urutan atas-ke-bawah dan mengambil debrief terkai
   assert.equal(ketiga?.debrief?.id, 'debrief_terbaik');
 });
 
+test('cekSyarat mendukung minimalIndikator untuk aturan ending NAT-FOMO', () => {
+  const game = buatSampleGameData();
+  game.indikator = [
+    { id: 'attention', nama: 'Attention', nilaiAwal: 3, min: 0, max: 5 },
+    { id: 'academic', nama: 'Academic', nilaiAwal: 3, min: 0, max: 5 },
+    { id: 'finance', nama: 'Finance', nilaiAwal: 2, min: 0, max: 5 },
+    { id: 'wellbeing', nama: 'Well-being', nilaiAwal: 2, min: 0, max: 5 },
+    { id: 'social', nama: 'Social', nilaiAwal: 3, min: 0, max: 5 },
+  ];
+  const store = createGameState(game);
+
+  assert.equal(store.cekSyarat({ minimalIndikator: { jumlah: 3, min: 3 } }), true);
+  assert.equal(store.cekSyarat({ minimalIndikator: { jumlah: 4, min: 3 } }), false);
+
+  store.setIndikator('social', 2);
+  assert.equal(store.cekSyarat({ minimalIndikator: { jumlah: 3, min: 3 } }), false);
+});
+
 test('reset mengembalikan state ke kondisi awal dan singleton initState bekerja aman', () => {
   const game = buatSampleGameData();
   const active = initState(game);

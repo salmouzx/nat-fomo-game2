@@ -1,38 +1,137 @@
 {
-  "indikator": [
+  "meta": {
+    "judul": "NAT-FOMO",
+    "subjudul": "Naomi's Attention Training to Fight FOMO",
+    "labelTrack": "GIM EDUKASI · TRACK A",
+    "tokohUtama": "Naomi",
+    "durasi": "12 sampai 15 menit",
+    "alur": ["menu", "pembuka", "bab1", "m1", "bab2", "bab3", "m2", "bab4", "ending", "debrief"]
+  },
+  "pembuka": [
     {
-      "id": "indikator_satu",
-      "nama": "[teks]",
-      "nilaiAwal": 3,
-      "min": 0,
-      "max": 5
+      "id": "op_01",
+      "judul": "Panel op_01",
+      "pembicara": "NARASI",
+      "teks": "Ini Naomi. Setiap pagi, hal pertama yang ia lihat adalah notifikasi di HP.",
+      "deskripsiVisual": "Kamar pagi hari. Naomi baru bangun, wajah diterangi layar HP penuh notifikasi"
+    },
+    {
+      "id": "op_02",
+      "judul": "Panel op_02",
+      "pembicara": "NARASI",
+      "teks": "Di media sosial, teman-temannya selalu terlihat lebih pintar, lebih update, dan lebih keren.",
+      "deskripsiVisual": "Tiga unggahan di layar HP: Kenji pamer nilai 95, Mika video viral, Sachi tas baru"
+    },
+    {
+      "id": "op_03",
+      "judul": "Panel op_03",
+      "pembicara": "NAOMI",
+      "teks": "\"Kenapa aku selalu merasa ketinggalan?\" Minggu ini, bantu Naomi mengambil keputusan yang lebih seimbang.",
+      "deskripsiVisual": "Close-up Naomi menatap HP dengan wajah cemas"
     }
   ],
-  "flag": {},
+  "indikator": [
+    {
+      "id": "attention",
+      "nama": "Attention",
+      "nilaiAwal": 3,
+      "min": 0,
+      "max": 5,
+      "warna": "#60a5fa"
+    },
+    {
+      "id": "academic",
+      "nama": "Academic",
+      "nilaiAwal": 3,
+      "min": 0,
+      "max": 5,
+      "warna": "#f472b6"
+    },
+    {
+      "id": "finance",
+      "nama": "Finance",
+      "nilaiAwal": 3,
+      "min": 0,
+      "max": 5,
+      "warna": "#34d399"
+    },
+    {
+      "id": "wellbeing",
+      "nama": "Well-being",
+      "nilaiAwal": 3,
+      "min": 0,
+      "max": 5,
+      "warna": "#fbbf24"
+    },
+    {
+      "id": "social",
+      "nama": "Social",
+      "nilaiAwal": 3,
+      "min": 0,
+      "max": 5,
+      "warna": "#a78bfa"
+    }
+  ],
+  "flag": {
+    "belajar_bareng": false,
+    "beli_tas": false
+  },
   "ending": [
     {
-      "id": "ending_satu",
-      "judul": "[teks]",
+      "id": "end_1",
+      "judul": "Naomi Lebih Seimbang",
+      "teks": "Naomi mengerjakan ulangan dengan tenang dan nilainya naik. Uang sakunya cukup sampai akhir bulan, dan ia tetap akrab dengan Kenji, Mika, dan Sachi. Naomi tahu kapan harus membuka HP dan kapan harus fokus.",
+      "deskripsiVisual": "Naomi mengerjakan ulangan dengan tenang, HP di dalam tas, lalu tertawa bersama teman-temannya",
       "syarat": {
         "indikator": {
-          "indikator_satu": {
-            "min": 0,
-            "max": 5
-          }
+          "attention": { "min": 4, "max": 5 },
+          "academic": { "min": 3, "max": 5 },
+          "finance": { "min": 3, "max": 5 },
+          "wellbeing": { "min": 3, "max": 5 },
+          "social": { "min": 3, "max": 5 }
         }
       },
-      "debriefId": "debrief_satu"
+      "debriefId": "debrief_nat_fomo"
+    },
+    {
+      "id": "end_2",
+      "judul": "Mulai Mengendalikan FOMO",
+      "teks": "Nilai ulangan Naomi cukup, tapi beberapa hal masih terlewat. Naomi mulai mengenali hal-hal yang memicu FOMO-nya dan ingin memperbaiki kebiasaannya minggu depan.",
+      "deskripsiVisual": "Naomi menyusun jadwal dan daftar belanja di meja, wajah lega tapi masih berpikir",
+      "syarat": {
+        "minimalIndikator": {
+          "jumlah": 3,
+          "min": 3
+        }
+      },
+      "debriefId": "debrief_nat_fomo"
+    },
+    {
+      "id": "end_3",
+      "judul": "Masih Kewalahan karena FOMO",
+      "teks": "Naomi kelelahan, nilai ulangannya turun, dan uang sakunya habis sebelum akhir bulan. Ia sudah mengikuti semua tren, tapi tetap merasa tertinggal.",
+      "deskripsiVisual": "Naomi kelelahan di meja, kertas ulangan bernilai rendah, dompet kosong, HP penuh notifikasi",
+      "syarat": {},
+      "debriefId": "debrief_nat_fomo"
     }
   ],
   "debrief": [
     {
-      "id": "debrief_satu",
-      "refleksi": "[teks]",
+      "id": "debrief_nat_fomo",
+      "refleksi": "Keputusan mana yang paling memengaruhi indikator Naomi? Kapan kamu pernah merasakan hal yang sama seperti Naomi?",
+      "pertanyaanRefleksi": [
+        "Keputusan mana yang paling memengaruhi indikator Naomi?",
+        "Kapan kamu pernah merasakan hal yang sama seperti Naomi?"
+      ],
       "tandaBahaya": [
-        "[teks]"
+        "Membuka HP setiap ada notifikasi, walau sedang belajar",
+        "Merasa cemas setelah membandingkan nilai dengan teman",
+        "Membeli barang karena takut ketinggalan tren"
       ],
       "tips": [
-        "[teks]"
+        "Aktifkan mode fokus saat belajar dan pilah notifikasi yang penting",
+        "Bandingkan nilaimu dengan hasilmu sendiri sebelumnya",
+        "Catat kebutuhan sebelum belanja dan sisihkan uang untuk tabungan"
       ]
     }
   ]

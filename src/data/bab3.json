@@ -1,0 +1,100 @@
+{
+  "id": "bab_3",
+  "nomor": 3,
+  "waktu": "BAB 3 · SABTU SIANG",
+  "lokasi": "Ruang publik",
+  "judul": "Area Perbelanjaan & Kafe",
+  "tema": "publik",
+  "posisiAwalNaomi": { "x": 640, "y": 480 },
+  "objek": [
+    {
+      "id": "b3_obj_sachi",
+      "nama": "Sachi",
+      "teks": "Sachi: \"Tas ini lagi dipakai semua influencer. Stoknya tinggal sedikit!\"",
+      "wajib": true,
+      "sekali": true,
+      "posisi": { "x": 520, "y": 395 },
+      "efek": {}
+    },
+    {
+      "id": "b3_obj_dompet",
+      "nama": "Dompet",
+      "teks": "Uang saku Naomi tinggal Rp300.000 sampai akhir bulan. Sepatu sekolahnya juga sudah rusak.",
+      "wajib": true,
+      "sekali": true,
+      "posisi": { "x": 340, "y": 470 },
+      "efek": {}
+    },
+    {
+      "id": "b3_obj_etalase",
+      "nama": "Etalase tas",
+      "teks": "Harga tas Rp250.000. Ada label besar bertuliskan \"Edisi terbatas\".",
+      "wajib": false,
+      "sekali": true,
+      "posisi": { "x": 210, "y": 235 },
+      "efek": {}
+    },
+    {
+      "id": "b3_obj_sepatu",
+      "nama": "Toko sepatu",
+      "teks": "Sepatu sekolah yang Naomi butuhkan harganya Rp150.000.",
+      "wajib": false,
+      "sekali": true,
+      "posisi": { "x": 610, "y": 225 },
+      "efek": {}
+    },
+    {
+      "id": "b3_obj_kafe",
+      "nama": "Kafe viral",
+      "teks": "Antreannya panjang. Satu gelas minuman harganya Rp60.000.",
+      "wajib": false,
+      "sekali": true,
+      "posisi": { "x": 995, "y": 240 },
+      "efek": {}
+    }
+  ],
+  "keputusan": {
+    "id": "b3_keputusan",
+    "pembicara": "Sachi",
+    "modeHp": false,
+    "pertanyaan": "Sachi mengajak Naomi membeli tas edisi terbatas yang sama. Apa yang Naomi lakukan?",
+    "pilihan": [
+      {
+        "id": "b3_pil_a",
+        "label": "A",
+        "teks": "Langsung membeli tas supaya tidak ketinggalan tren",
+        "reaksi": "Naomi senang sebentar, lalu sadar uangnya tinggal Rp50.000.",
+        "mood": "cemas",
+        "efek": {
+          "indikator": { "finance": -2, "social": 1 },
+          "flag": { "beli_tas": true }
+        },
+        "lanjutKe": "m2"
+      },
+      {
+        "id": "b3_pil_b",
+        "label": "B",
+        "teks": "Menolak dan langsung pulang",
+        "reaksi": "Sachi kecewa karena rencana jalan bareng batal.",
+        "mood": "sedih",
+        "efek": {
+          "indikator": { "social": -1 }
+        },
+        "lanjutKe": "m2"
+      },
+      {
+        "id": "b3_pil_c",
+        "label": "C",
+        "teks": "Bilang terus terang perlu membeli sepatu sekolah dulu, lalu tetap menemani Sachi",
+        "reaksi": "Sachi mengerti. Mereka membeli sepatu, lalu jajan di food court yang lebih murah.",
+        "mood": "senang",
+        "efek": {
+          "indikator": { "finance": 1, "social": 1 }
+        },
+        "lanjutKe": "m2"
+      }
+    ],
+    "lanjutKe": "m2"
+  },
+  "lanjutKe": "m2"
+}

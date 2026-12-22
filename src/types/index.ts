@@ -3,8 +3,11 @@ export type {
   EndingConfig,
   FlagMap,
   GameData,
+  GameMetaConfig,
   IndikatorConfig,
+  MinimalIndikatorSyarat,
   NilaiIndikator,
+  PanelKomikConfig,
   RentangIndikator,
   SyaratKondisi,
 } from './game.ts';
@@ -15,12 +18,16 @@ export type {
   KeputusanBab,
   ObjekBab,
   PilihanKeputusan,
+  PosisiKanvas,
 } from './bab.ts';
 
 export type {
   AturanSkor,
+  EfekHasilMekanik,
+  KategoriMekanik,
   MekanikData,
   MekanikItem,
+  SaldoMekanikConfig,
 } from './mekanik.ts';
 
 export type {

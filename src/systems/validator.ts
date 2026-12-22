@@ -215,7 +215,8 @@ function isUnconditionalSyarat(syarat: SyaratKondisi): boolean {
     syarat.indikator !== undefined && Object.keys(syarat.indikator).length > 0;
   const hasFlag =
     syarat.flag !== undefined && Object.keys(syarat.flag).length > 0;
-  return !hasIndikator && !hasFlag;
+  const hasMinimal = syarat.minimalIndikator !== undefined;
+  return !hasIndikator && !hasFlag && !hasMinimal;
 }
 
 function collectAllEfek(

@@ -1,0 +1,107 @@
+{
+  "id": "bab_4",
+  "nomor": 4,
+  "waktu": "BAB 4 · SENIN PAGI",
+  "lokasi": "Sekolah, hari ulangan",
+  "judul": "Lima Menit Sebelum Ulangan",
+  "tema": "ulangan",
+  "posisiAwalNaomi": { "x": 540, "y": 470 },
+  "objek": [
+    {
+      "id": "b4_obj_meja",
+      "nama": "Meja Naomi",
+      "teks": "Lembar ulangan belum dibagikan. Catatan Naomi ada di atas meja.",
+      "wajib": true,
+      "sekali": true,
+      "posisi": { "x": 495, "y": 395 },
+      "efek": {}
+    },
+    {
+      "id": "b4_obj_kenji",
+      "nama": "Kenji",
+      "teks": "Kenji: \"Semalam aku belajar sampai jam 2. Kamu sudah siap, Naomi?\"",
+      "wajib": true,
+      "sekali": true,
+      "posisi": { "x": 815, "y": 365 },
+      "efek": {}
+    },
+    {
+      "id": "b4_obj_hp",
+      "nama": "HP",
+      "teks": "Mika mengirim video baru dan Sachi mengajak ke ruang publik lagi sepulang sekolah. Grup kelas ramai membahas prediksi soal.",
+      "wajib": false,
+      "sekali": true,
+      "posisi": { "x": 635, "y": 430 },
+      "efek": {
+        "indikator": { "attention": -1 }
+      }
+    },
+    {
+      "id": "b4_obj_jendela",
+      "nama": "Jendela",
+      "teks": "Udara pagi masih segar. Naomi menarik napas sebentar.",
+      "wajib": false,
+      "sekali": true,
+      "posisi": { "x": 205, "y": 215 },
+      "efek": {
+        "indikator": { "wellbeing": 1 }
+      }
+    },
+    {
+      "id": "b4_obj_jam",
+      "nama": "Jam dinding",
+      "teks": "Pukul 06.55. Ulangan dimulai pukul 07.00.",
+      "wajib": false,
+      "sekali": true,
+      "posisi": { "x": 1005, "y": 145 },
+      "efek": {}
+    }
+  ],
+  "keputusan": {
+    "id": "b4_keputusan",
+    "pembicara": "Kenji",
+    "modeHp": false,
+    "pertanyaan": "Lima menit sebelum ulangan dimulai. Apa yang Naomi lakukan?",
+    "pilihan": [
+      {
+        "id": "b4_pil_a",
+        "label": "A",
+        "teks": "Membuka HP untuk ikut membahas prediksi soal di grup kelas",
+        "reaksi": "Banyak jawaban berbeda di grup. Naomi jadi panik.",
+        "mood": "cemas",
+        "efek": {
+          "indikator": { "attention": -1, "wellbeing": -1 }
+        },
+        "lanjutKe": "ending"
+      },
+      {
+        "id": "b4_pil_b",
+        "label": "B",
+        "teks": "Membaca ulang catatan sendiri dan menyimpan HP di tas",
+        "reaksi": "Naomi lebih tenang dan fokus.",
+        "mood": "senang",
+        "efek": {
+          "indikator": { "attention": 1, "wellbeing": 1 }
+        },
+        "lanjutKe": "ending"
+      },
+      {
+        "id": "b4_pil_c",
+        "label": "C",
+        "teks": "Mengulang materi bersama Kenji seperti yang sudah dijanjikan",
+        "reaksi": "Kenji dan Naomi saling tanya jawab. Naomi merasa lebih siap.",
+        "mood": "senang",
+        "efek": {
+          "indikator": { "academic": 1, "social": 1, "wellbeing": 1 }
+        },
+        "syaratTerkunci": {
+          "flag": { "belajar_bareng": false }
+        },
+        "alasanTerkunci": "Butuh janji di Bab 2",
+        "lanjutKe": "ending"
+      }
+    ],
+    "lanjutKe": "ending"
+  },
+  "lanjutKe": "ending"
+}
