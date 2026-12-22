@@ -272,7 +272,7 @@ function validateSyaratKondisi(
       ) {
         errors.push({
           kategori: 'UNREACHABLE_FLOW',
-          pesan: `Rentang syarat indikator "${indId}" (${reqMin}..${reqMax}) tidak valid di luar rentang 0–5`,
+          pesan: `Rentang syarat indikator "${indId}" (${reqMin}..${reqMax}) tidak valid di luar rentang 0-5`,
           lokasi: `${lokasi}.indikator.${indId}`,
         });
         continue;
@@ -334,7 +334,7 @@ function checkReachableFlowsAndEndings(
     ) {
       errors.push({
         kategori: 'UNREACHABLE_FLOW',
-        pesan: `Batas indikator "${ind.id}" (${minBound}..${maxBound}) tidak valid untuk rentang 0–5`,
+        pesan: `Batas indikator "${ind.id}" (${minBound}..${maxBound}) tidak valid untuk rentang 0-5`,
         lokasi: `game.indikator.${ind.id}`,
       });
     }
@@ -541,7 +541,7 @@ function checkAssets(
  * Memvalidasi seluruh data JSON Track A (game, bab, mekanik) terhadap:
  * 1. Tidak ada ID ganda
  * 2. Semua tujuan lanjutKe valid (serta referensi debriefId)
- * 3. Tidak ada alur/ending yang mustahil dicapai dari rentang indikator 0–5
+ * 3. Tidak ada alur/ending yang mustahil dicapai dari rentang indikator 0-5
  * 4. Keberadaan semua file aset di public/assets/ (jika checkAssetExists diberikan)
  */
 export function validateGameData(

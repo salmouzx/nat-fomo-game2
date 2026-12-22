@@ -331,7 +331,7 @@ function renderEndingCardInPlace(
     createEl(
       'div',
       'gbl-qa-row-label',
-      `${hasilEnding.ending.id} — ${hasilEnding.ending.judul}`,
+      `${hasilEnding.ending.id}: ${hasilEnding.ending.judul}`,
     ),
     createEl(
       'div',
@@ -392,7 +392,7 @@ function renderStateTab(session: QaOverlaySession): void {
   // Indikator (0-5)
   const indSection = createEl('section', 'gbl-qa-section');
   const indHead = createEl('div', 'gbl-qa-section-head');
-  indHead.append(createEl('h4', 'gbl-qa-section-title', 'Indikator (0–5)'));
+  indHead.append(createEl('h4', 'gbl-qa-section-title', 'Indikator (0-5)'));
   const resetBtn = createEl(
     'button',
     'gbl-qa-btn gbl-qa-btn--danger gbl-qa-btn--sm',

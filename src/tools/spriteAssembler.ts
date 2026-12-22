@@ -219,7 +219,7 @@ function mountSpriteAssembler(): void {
     <div class="sa-shell">
       <header class="sa-header">
         <div class="sa-brand">
-          <h1 class="sa-title">Alat Perakit Sprite — gbl-starter-a</h1>
+          <h1 class="sa-title">Alat Perakit Sprite - NAT-FOMO</h1>
           <p class="sa-subtitle">Susun frame PNG menjadi Spritesheet &amp; JSON Atlas Phaser 3 siap simpan di public/assets/sprites/</p>
         </div>
         <nav class="sa-nav">
