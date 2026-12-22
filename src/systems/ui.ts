@@ -94,10 +94,9 @@ export function drawDummyScreen(innerHtml: string, qaId?: string): HTMLDivElemen
   const blobs =
     '<div class="nf-blob" style="left:-120px;top:-140px;width:420px;height:420px;background:radial-gradient(circle,rgba(252,211,77,.2),transparent 70%)"></div>' +
     '<div class="nf-blob" style="right:-160px;bottom:-200px;width:560px;height:560px;background:radial-gradient(circle,rgba(236,72,153,.26),transparent 70%)"></div>';
-  const note = '<div class="nf-note">Dummy · ilustrasi draf AI</div>';
   const qaBadge =
     isQaMode() && qaId ? `<div class="nf-qa-id-badge">ID: ${escHtml(qaId)}</div>` : '';
-  stage.innerHTML = `<div class="nf-fade">${blobs}${innerHtml}${note}${qaBadge}</div>`;
+  stage.innerHTML = `<div class="nf-fade">${blobs}${innerHtml}${qaBadge}</div>`;
   return stage;
 }
 
