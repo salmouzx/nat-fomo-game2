@@ -13,7 +13,7 @@
       "teks": "Sachi: \"Tas ini lagi dipakai semua influencer. Stoknya tinggal sedikit!\"",
       "wajib": true,
       "sekali": true,
-      "posisi": { "x": 520, "y": 395 },
+      "posisi": { "x": 470, "y": 400 },
       "efek": {}
     },
     {
@@ -22,7 +22,7 @@
       "teks": "Uang saku Naomi tinggal Rp300.000 sampai akhir bulan. Sepatu sekolahnya juga sudah rusak.",
       "wajib": true,
       "sekali": true,
-      "posisi": { "x": 340, "y": 470 },
+      "posisi": { "x": 320, "y": 450 },
       "efek": {}
     },
     {
@@ -31,7 +31,7 @@
       "teks": "Harga tas Rp250.000. Ada label besar bertuliskan \"Edisi terbatas\".",
       "wajib": false,
       "sekali": true,
-      "posisi": { "x": 210, "y": 235 },
+      "posisi": { "x": 98, "y": 138 },
       "efek": {}
     },
     {
@@ -40,7 +40,7 @@
       "teks": "Sepatu sekolah yang Naomi butuhkan harganya Rp150.000.",
       "wajib": false,
       "sekali": true,
-      "posisi": { "x": 610, "y": 225 },
+      "posisi": { "x": 418, "y": 138 },
       "efek": {}
     },
     {
@@ -49,7 +49,7 @@
       "teks": "Antreannya panjang. Satu gelas minuman harganya Rp60.000.",
       "wajib": false,
       "sekali": true,
-      "posisi": { "x": 995, "y": 240 },
+      "posisi": { "x": 938, "y": 138 },
       "efek": {}
     }
   ],

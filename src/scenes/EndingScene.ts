@@ -3,7 +3,7 @@ import { audioManager } from '../systems/audio.ts';
 import { goToTarget } from '../systems/flow.ts';
 import { getGameState } from '../systems/state.ts';
 import { clearProgress, unlockEnding } from '../systems/storage.ts';
-import { clearUiStage, createHudBar, createQaIdBadge } from '../systems/ui.ts';
+import { drawDummyScreen, DUMMY_IMG, escHtml } from '../systems/ui.ts';
 import type { DebriefConfig, EndingConfig, GameData } from '../types/index.ts';
 
 interface EndingSceneInitData {
@@ -42,182 +42,92 @@ export class EndingScene extends Phaser.Scene {
   }
 
   create(): void {
-    const state = getGameState();
-    state?.setPosisi({ tipe: 'ending', id: this.ending.id }, 'ending_reached');
+    getGameState()?.setPosisi({ tipe: 'ending', id: this.ending.id }, 'ending_reached');
     unlockEnding(this.ending.id);
     clearProgress();
-
     audioManager.playBgm(this, 'g2_bgm_menu');
-    this.renderEndingCard();
+    this.renderEnding();
   }
 
-  private renderEndingCard(): void {
-    const stage = clearUiStage();
-    const bg = document.createElement('div');
-    bg.className = 'nf-full-bg';
-    bg.appendChild(createHudBar(this.gameData));
+  private renderEnding(): void {
+    const snap = getGameState()?.getSnapshot();
+    const barsHtml = this.gameData.indikator
+      .map((ind) => {
+        const val = snap?.indikator[ind.id] ?? ind.nilaiAwal;
+        const max = ind.max ?? 5;
+        const pips = Array.from(
+          { length: max },
+          (_, i) => `<i class="${i < val ? 'on' : ''}" style="height:9px"></i>`,
+        ).join('');
+        return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:7px"><div style="width:110px;font-size:13px;font-weight:700">${escHtml(ind.nama)}</div><div class="nf-pips" style="flex:1;margin:0">${pips}</div><b style="width:20px;color:#fcd34d">${val}</b></div>`;
+      })
+      .join('');
 
-    const wrap = document.createElement('div');
-    wrap.className = 'nf-comic-wrap';
+    const stage = drawDummyScreen(
+      `<div class="nf-por" style="left:40px;top:40px;width:640px;bottom:40px;background:#2b1652 url(${DUMMY_IMG[this.ending.id] ?? ''}) center/contain no-repeat"></div>
+      <div class="nf-panel" style="left:710px;top:60px;width:530px;bottom:60px;padding:30px">
+        <div class="nf-kick">ENDING · ${escHtml(this.ending.id)}</div>
+        <div style="font-size:34px;font-weight:900;line-height:1.1;margin:6px 0 10px">${escHtml(this.ending.judul)}</div>
+        <div style="font-size:16px;line-height:1.55;margin-bottom:18px">${escHtml(this.ending.teks ?? '')}</div>
+        ${barsHtml}
+        <div style="position:absolute;right:30px;bottom:26px"><button class="nf-btn y" data-act="debrief">Lihat refleksi</button></div>
+      </div>`,
+      this.ending.id,
+    );
 
-    const card = document.createElement('div');
-    card.className = 'nf-panel';
-    card.style.maxWidth = '860px';
-    card.style.textAlign = 'center';
-    card.style.padding = '36px 40px';
-
-    const paletteByEnd: Record<string, string> = {
-      end_1: '#34d399',
-      end_2: '#fbbf24',
-      end_3: '#f87171',
-    };
-    const accentColor = paletteByEnd[this.ending.id] ?? '#fcd34d';
-
-    const badge = document.createElement('div');
-    badge.className = 'nf-kick';
-    badge.style.color = accentColor;
-    badge.textContent = `ENDING TERCAPAI · ${this.ending.id.toUpperCase()}`;
-
-    const h = document.createElement('h1');
-    h.style.fontSize = '38px';
-    h.style.fontWeight = '900';
-    h.style.marginTop = '10px';
-    h.textContent = this.ending.judul;
-
-    const visualBox = document.createElement('div');
-    visualBox.style.margin = '20px auto';
-    visualBox.style.padding = '22px';
-    visualBox.style.borderRadius = '18px';
-    visualBox.style.border = `2px dashed ${accentColor}`;
-    visualBox.style.background = 'rgba(255,255,255,0.06)';
-    visualBox.style.maxWidth = '640px';
-    const vTag = document.createElement('div');
-    vTag.style.fontSize = '11px';
-    vTag.style.fontWeight = '800';
-    vTag.style.color = accentColor;
-    vTag.textContent = `PLACEHOLDER ILUSTRASI · g2_${this.ending.id === 'end_1' ? 'end_seimbang' : this.ending.id === 'end_2' ? 'end_mulai' : 'end_kewalahan'}.webp`;
-    const vDesc = document.createElement('div');
-    vDesc.style.fontSize = '14px';
-    vDesc.style.opacity = '0.84';
-    vDesc.style.marginTop = '6px';
-    vDesc.textContent = this.ending.deskripsiVisual ?? '';
-    visualBox.append(vTag, vDesc);
-
-    const p = document.createElement('p');
-    p.className = 'nf-panel-body';
-    p.style.fontSize = '18px';
-    p.style.maxWidth = '720px';
-    p.style.margin = '0 auto';
-    p.textContent = this.ending.teks ?? '';
-
-    const actions = document.createElement('div');
-    actions.className = 'nf-menu-actions';
-    const btnDebrief = document.createElement('button');
-    btnDebrief.className = 'nf-btn nf-btn-primary';
-    btnDebrief.textContent = 'Lihat Refleksi & Debrief →';
-    btnDebrief.addEventListener('click', () => {
+    stage.querySelector('[data-act="debrief"]')?.addEventListener('click', () => {
       audioManager.playSfx(this, 'g2_sfx_klik', 'click');
       this.renderDebrief();
     });
-    actions.appendChild(btnDebrief);
-
-    card.append(badge, h, visualBox, p, actions);
-    wrap.appendChild(card);
-    bg.appendChild(wrap);
-    stage.appendChild(bg);
-
-    const qaBadge = createQaIdBadge(this.ending.id);
-    if (qaBadge) stage.appendChild(qaBadge);
   }
 
   private renderDebrief(): void {
-    const stage = clearUiStage();
-    const bg = document.createElement('div');
-    bg.className = 'nf-full-bg';
-
-    const wrap = document.createElement('div');
-    wrap.className = 'nf-comic-wrap';
-
-    const panel = document.createElement('div');
-    panel.className = 'nf-panel';
-    panel.style.maxWidth = '1060px';
-    panel.style.width = '94%';
-
-    const kick = document.createElement('div');
-    kick.className = 'nf-kick';
-    kick.style.textAlign = 'center';
-    kick.textContent = 'DEBRIEF';
-
-    const title = document.createElement('h2');
-    title.className = 'nf-panel-title';
-    title.style.textAlign = 'center';
-    title.style.fontSize = '30px';
-    title.style.marginTop = '4px';
-    title.textContent = 'Minggu Naomi sudah selesai';
-
-    // Ringkasan 5 indikator akhir
-    const hudRow = createHudBar(this.gameData);
-    hudRow.style.position = 'static';
-    hudRow.style.justifyContent = 'center';
-    hudRow.style.marginTop = '16px';
-
-    const grid = document.createElement('div');
-    grid.className = 'nf-debrief-grid';
-
-    const makeCol = (heading: string, items: string[]): HTMLDivElement => {
-      const col = document.createElement('div');
-      col.className = 'nf-debrief-col';
-      const h4 = document.createElement('h4');
-      h4.textContent = heading;
-      const ul = document.createElement('ul');
-      for (const item of items) {
-        const li = document.createElement('li');
-        li.textContent = item;
-        ul.appendChild(li);
-      }
-      col.append(h4, ul);
-      return col;
-    };
+    const snap = getGameState()?.getSnapshot();
+    const statCards = this.gameData.indikator
+      .map((ind) => {
+        const val = snap?.indikator[ind.id] ?? ind.nilaiAwal;
+        return `<div class="nf-panel" style="position:relative;flex:1;padding:12px 14px;border-radius:16px"><div style="font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center"><span class="nf-ic" style="background:${ind.warna ?? '#fcd34d'}"></span>${escHtml(ind.nama)}</div><div style="font-size:28px;font-weight:900;color:#fcd34d">${val}<span style="font-size:14px;color:#fff;opacity:.7"> / ${ind.max ?? 5}</span></div></div>`;
+      })
+      .join('');
 
     const refItems =
       this.debrief?.pertanyaanRefleksi && this.debrief.pertanyaanRefleksi.length > 0
         ? this.debrief.pertanyaanRefleksi
         : [this.debrief?.refleksi ?? ''];
 
-    grid.append(
-      makeCol('Refleksi', refItems),
-      makeCol('Tanda bahaya', this.debrief?.tandaBahaya ?? []),
-      makeCol('Tips', this.debrief?.tips ?? []),
+    const cols: Array<[string, string[]]> = [
+      ['Refleksi', refItems],
+      ['Tanda bahaya', this.debrief?.tandaBahaya ?? []],
+      ['Tips', this.debrief?.tips ?? []],
+    ];
+
+    const colsHtml = cols
+      .map(
+        ([t, a]) =>
+          `<div style="flex:1;background:#fff;color:#2b1a4a;border-radius:20px;padding:20px 22px;height:340px"><div style="font-size:20px;font-weight:900;color:#652f8e;margin-bottom:10px">${escHtml(t)}</div>${a.map((x) => `<div style="font-size:15px;line-height:1.45;margin-bottom:10px;padding-left:14px;position:relative"><span style="position:absolute;left:0;color:#e0a800">•</span>${escHtml(x)}</div>`).join('')}</div>`,
+      )
+      .join('');
+
+    const stage = drawDummyScreen(
+      `<div style="position:absolute;left:0;right:0;top:34px;text-align:center"><div class="nf-kick">DEBRIEF</div><div style="font-size:36px;font-weight:900">Minggu Naomi sudah selesai</div></div>
+      <div style="position:absolute;left:60px;right:60px;top:120px;display:flex;gap:12px">${statCards}</div>
+      <div style="position:absolute;left:60px;right:60px;top:230px;display:flex;gap:16px">${colsHtml}</div>
+      <div style="position:absolute;left:0;right:0;bottom:36px;display:flex;gap:14px;justify-content:center">
+        <button class="nf-btn y" data-act="restart">Main lagi</button>
+        <button class="nf-btn o" data-act="home">Kembali ke menu</button>
+      </div>`,
+      this.debrief?.id ?? 'debrief',
     );
 
-    const actions = document.createElement('div');
-    actions.className = 'nf-menu-actions';
-
-    const btnAgain = document.createElement('button');
-    btnAgain.className = 'nf-btn nf-btn-primary';
-    btnAgain.textContent = 'Main lagi';
-    btnAgain.addEventListener('click', () => {
+    stage.querySelector('[data-act="restart"]')?.addEventListener('click', () => {
       audioManager.playSfx(this, 'g2_sfx_klik', 'click');
       clearProgress();
       getGameState()?.reset('main_lagi');
       goToTarget(this, 'pembuka');
     });
-
-    const btnMenu = document.createElement('button');
-    btnMenu.className = 'nf-btn nf-btn-outline';
-    btnMenu.textContent = 'Kembali ke menu';
-    btnMenu.addEventListener('click', () => {
+    stage.querySelector('[data-act="home"]')?.addEventListener('click', () => {
       audioManager.playSfx(this, 'g2_sfx_klik', 'click');
       goToTarget(this, 'menu');
     });
-
-    actions.append(btnAgain, btnMenu);
-    panel.append(kick, title, hudRow, grid, actions);
-    wrap.appendChild(panel);
-    bg.appendChild(wrap);
-    stage.appendChild(bg);
-
-    const qaBadge = createQaIdBadge(this.debrief?.id ?? 'debrief');
-    if (qaBadge) stage.appendChild(qaBadge);
   }
 }

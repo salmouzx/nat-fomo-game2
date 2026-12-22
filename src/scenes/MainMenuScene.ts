@@ -2,13 +2,8 @@ import Phaser from 'phaser';
 import { audioManager } from '../systems/audio.ts';
 import { goToTarget } from '../systems/flow.ts';
 import { getGameState } from '../systems/state.ts';
-import {
-  clearProgress,
-  loadProgress,
-  loadUnlockedEndings,
-} from '../systems/storage.ts';
-import { clearUiStage, createQaIdBadge } from '../systems/ui.ts';
-import type { GameData } from '../types/index.ts';
+import { clearProgress } from '../systems/storage.ts';
+import { drawDummyScreen, renderBgImg } from '../systems/ui.ts';
 
 export class MainMenuScene extends Phaser.Scene {
   constructor() {
@@ -16,307 +11,113 @@ export class MainMenuScene extends Phaser.Scene {
   }
 
   create(): void {
-    const gameData = this.cache.json.get('game') as GameData;
     const state = getGameState();
     state?.setPosisi({ tipe: 'menu', id: 'MainMenuScene' }, 'menu');
-
     audioManager.playBgm(this, 'g2_bgm_menu');
+    this.renderMenu();
+  }
 
-    const stage = clearUiStage();
-    const bg = document.createElement('div');
-    bg.className = 'nf-full-bg';
-
-    // Dekorasi notifikasi mengambang mengikuti konsep Menu Opsi D v2
-    const bubblesWrap = document.createElement('div');
-    bubblesWrap.className = 'nf-menu-bubbles';
-    const samples = [
-      { name: 'Kenji', text: 'Aku dapat 95! Kamu berapa?', color: '#60a5fa', letter: 'K', left: '9%', top: '21%' },
-      { name: 'Mika', text: 'Liat deh, lagi viral banget!', color: '#f472b6', letter: 'M', left: '12%', top: '38%' },
-      { name: 'Sachi', text: 'Tas ini tinggal 3, ayo beli!', color: '#fbbf24', letter: 'S', left: '68%', top: '23%' },
-      { name: 'Promo', text: 'Flash sale 70%, hanya 1 jam!', color: '#34d399', letter: '%', left: '65%', top: '40%' },
+  private renderMenu(): void {
+    const bubbles: Array<[string, string, string, number, number, number]> = [
+      ['Kenji', 'Aku dapat 95! Kamu berapa?', '#3b82f6', 110, 170, -3],
+      ['Mika', 'Liat deh, lagi viral banget!', '#ec4899', 150, 260, 2],
+      ['Sachi', 'Tas ini tinggal 3, ayo beli!', '#f59e0b', 930, 180, 3],
+      ['Promo', 'Flash sale 70%, hanya 1 jam!', '#10b981', 890, 270, -2],
     ];
-    for (const s of samples) {
-      const b = document.createElement('div');
-      b.className = 'nf-float-notif';
-      b.style.left = s.left;
-      b.style.top = s.top;
-      const dot = document.createElement('div');
-      dot.className = 'nf-avatar-dot';
-      dot.style.background = s.color;
-      dot.textContent = s.letter;
-      const txtWrap = document.createElement('div');
-      const nm = document.createElement('div');
-      nm.style.fontWeight = '800';
-      nm.style.fontSize = '13px';
-      nm.style.color = '#fcd34d';
-      nm.textContent = s.name;
-      const tx = document.createElement('div');
-      tx.style.fontSize = '13px';
-      tx.textContent = s.text;
-      txtWrap.append(nm, tx);
-      b.append(dot, txtWrap);
-      bubblesWrap.appendChild(b);
-    }
 
-    const card = document.createElement('div');
-    card.className = 'nf-menu-card';
+    const bubblesHtml = bubbles
+      .map(
+        ([w, t, c, x, y, r]) =>
+          `<div style="position:absolute;left:${x}px;top:${y}px;transform:rotate(${r}deg);background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.35);border-radius:14px;padding:9px 13px;font-size:13px;display:flex;gap:10px;align-items:center"><span class="nf-ic" style="width:28px;height:28px;border-radius:9px;background:${c}"></span><div><b style="display:block;font-size:12px;color:#fcd34d">${w}</b>${t}</div></div>`,
+      )
+      .join('');
 
-    const kick = document.createElement('div');
-    kick.className = 'nf-kick';
-    kick.textContent = gameData.meta?.labelTrack ?? 'GIM EDUKASI · TRACK A';
+    const stage = drawDummyScreen(
+      `${renderBgImg('op_01')}<div class="nf-dim" style="background:rgba(20,8,45,.35)"></div>
+      ${bubblesHtml}
+      <div class="nf-panel" style="left:310px;bottom:64px;width:660px;padding:30px 40px 34px;text-align:center">
+        <div class="nf-kick">GIM EDUKASI · TRACK A</div>
+        <div style="font-size:78px;font-weight:900;line-height:1;margin:6px 0 4px">NAT-<span style="color:#fcd34d">FOMO</span></div>
+        <div style="font-size:17px;opacity:.9;margin-bottom:22px">Naomi's Attention Training to Fight FOMO</div>
+        <div style="display:flex;gap:12px;justify-content:center">
+          <button class="nf-btn y" style="min-width:210px;font-size:21px" data-act="mulai">Mulai</button>
+          <button class="nf-btn o" data-act="cara">Cara Bermain</button>
+          <button class="nf-btn o" data-act="atur">Pengaturan</button>
+        </div>
+      </div>`,
+      'MainMenuScene',
+    );
 
-    const title = document.createElement('h1');
-    title.className = 'nf-menu-title';
-    title.innerHTML = 'NAT-<span>FOMO</span>';
-
-    const sub = document.createElement('p');
-    sub.className = 'nf-menu-sub';
-    sub.textContent =
-      gameData.meta?.subjudul ?? "Naomi's Attention Training to Fight FOMO";
-
-    const actions = document.createElement('div');
-    actions.className = 'nf-menu-actions';
-
-    const btnMulai = document.createElement('button');
-    btnMulai.className = 'nf-btn nf-btn-primary';
-    btnMulai.textContent = 'Mulai';
-    btnMulai.addEventListener('click', () => {
+    stage.querySelector('[data-act="mulai"]')?.addEventListener('click', () => {
       audioManager.playSfx(this, 'g2_sfx_klik', 'click');
       clearProgress();
-      state?.reset('mulai_baru');
+      getGameState()?.reset('mulai_baru');
       goToTarget(this, 'pembuka');
     });
-    actions.appendChild(btnMulai);
-
-    const saved = loadProgress();
-    if (saved && saved.posisi.tipe !== 'menu' && saved.posisi.tipe !== 'ending') {
-      const btnLanjut = document.createElement('button');
-      btnLanjut.className = 'nf-btn nf-btn-outline';
-      btnLanjut.textContent = 'Lanjutkan';
-      btnLanjut.addEventListener('click', () => {
-        audioManager.playSfx(this, 'g2_sfx_klik', 'click');
-        if (state) {
-          state.reset('lanjutkan');
-          for (const [id, val] of Object.entries(saved.indikator)) {
-            state.setIndikator(id, val, 'localStorage');
-          }
-          for (const [flagId, val] of Object.entries(saved.flag)) {
-            state.setFlag(flagId, val, 'localStorage');
-          }
-        }
-        goToTarget(this, saved.posisi.id);
-      });
-      actions.appendChild(btnLanjut);
-    }
-
-    const btnCara = document.createElement('button');
-    btnCara.className = 'nf-btn nf-btn-outline';
-    btnCara.textContent = 'Cara Bermain';
-    btnCara.addEventListener('click', () => {
+    stage.querySelector('[data-act="cara"]')?.addEventListener('click', () => {
       audioManager.playSfx(this, 'g2_sfx_klik', 'click');
-      this.openModal(stage, 'Cara Bermain', [
-        'Gerakkan Naomi memakai tombol Panah / WASD, D-pad di layar sentuh, atau klik langsung lantai dan objek.',
-        'Periksa objek bertanda bintang (wajib) di setiap bab untuk membuka keputusan cerita.',
-        'Jaga 5 indikator (Attention, Academic, Finance, Well-being, Social) agar tetap seimbang sampai akhir minggu.',
-        'Selesaikan 2 mini-game (Notification Triage & Smart Budget Planner) untuk meraih ending terbaik!',
-      ]);
+      this.renderCara();
     });
-    actions.appendChild(btnCara);
-
-    const btnGaleri = document.createElement('button');
-    btnGaleri.className = 'nf-btn nf-btn-outline';
-    const unlockedCount = loadUnlockedEndings().length;
-    btnGaleri.textContent = `Galeri Ending (${unlockedCount}/${gameData.ending.length})`;
-    btnGaleri.addEventListener('click', () => {
+    stage.querySelector('[data-act="atur"]')?.addEventListener('click', () => {
       audioManager.playSfx(this, 'g2_sfx_klik', 'click');
-      this.openGalleryModal(stage, gameData);
+      this.renderAtur();
     });
-    actions.appendChild(btnGaleri);
-
-    const btnSetting = document.createElement('button');
-    btnSetting.className = 'nf-btn nf-btn-outline';
-    btnSetting.textContent = 'Pengaturan';
-    btnSetting.addEventListener('click', () => {
-      audioManager.playSfx(this, 'g2_sfx_klik', 'click');
-      this.openSettingsModal(stage);
-    });
-    actions.appendChild(btnSetting);
-
-    card.append(kick, title, sub, actions);
-
-    const version = document.createElement('div');
-    version.className = 'nf-menu-version';
-    version.textContent = 'v1.0 · Build Track A · Salma';
-
-    bg.append(bubblesWrap, card, version);
-    stage.appendChild(bg);
-
-    const qaBadge = createQaIdBadge('MainMenuScene');
-    if (qaBadge) stage.appendChild(qaBadge);
   }
 
-  private openModal(stage: HTMLDivElement, titleText: string, lines: string[]): void {
-    const dim = document.createElement('div');
-    dim.className = 'nf-dim';
-    const panel = document.createElement('div');
-    panel.className = 'nf-panel';
-    const title = document.createElement('div');
-    title.className = 'nf-panel-title';
-    title.textContent = titleText;
-    const ul = document.createElement('ul');
-    ul.style.paddingLeft = '20px';
-    ul.style.display = 'flex';
-    ul.style.flexDirection = 'column';
-    ul.style.gap = '10px';
-    ul.style.fontSize = '15px';
-    ul.style.lineHeight = '1.5';
-    for (const line of lines) {
-      const li = document.createElement('li');
-      li.textContent = line;
-      ul.appendChild(li);
-    }
-    const footer = document.createElement('div');
-    footer.className = 'nf-panel-footer';
-    const closeBtn = document.createElement('button');
-    closeBtn.className = 'nf-btn nf-btn-primary nf-btn-sm';
-    closeBtn.textContent = 'Mengerti';
-    closeBtn.addEventListener('click', () => dim.remove());
-    footer.appendChild(closeBtn);
-    panel.append(title, ul, footer);
-    dim.appendChild(panel);
-    dim.addEventListener('click', (e) => {
-      if (e.target === dim) dim.remove();
+  private renderCara(): void {
+    const items = [
+      'Di tiap bab, klik objek bernomor untuk memeriksanya. Objek bertanda Wajib harus diperiksa dulu.',
+      'Pilih satu dari tiga keputusan. Tiap pilihan mengubah lima indikator Naomi di pojok kanan atas.',
+      'Beberapa pilihan terkunci kalau syaratnya belum terpenuhi.',
+      'Di akhir minggu, nilai indikator menentukan ending Naomi.',
+    ];
+
+    const stage = drawDummyScreen(
+      `<div class="nf-panel" style="left:240px;top:110px;width:800px;padding:34px 40px">
+        <div class="nf-kick">CARA BERMAIN</div>
+        <div style="font-size:30px;font-weight:900;margin:6px 0 16px">Bantu Naomi selama satu minggu</div>
+        ${items
+          .map(
+            (t, i) =>
+              `<div style="display:flex;gap:14px;margin-bottom:12px;font-size:17px;line-height:1.45"><span class="nf-opt" style="width:auto;border:0;padding:0;margin:0"><span class="l">${i + 1}</span></span>${t}</div>`,
+          )
+          .join('')}
+        <div style="text-align:right;margin-top:10px"><button class="nf-btn y" data-act="back">Kembali</button></div>
+      </div>`,
+      'CaraBermain',
+    );
+
+    stage.querySelector('[data-act="back"]')?.addEventListener('click', () => {
+      audioManager.playSfx(this, 'g2_sfx_klik', 'click');
+      this.renderMenu();
     });
-    stage.appendChild(dim);
   }
 
-  private openGalleryModal(stage: HTMLDivElement, gameData: GameData): void {
-    const unlocked = new Set(loadUnlockedEndings());
-    const dim = document.createElement('div');
-    dim.className = 'nf-dim';
-    const panel = document.createElement('div');
-    panel.className = 'nf-panel';
-    panel.style.maxWidth = '920px';
-    const title = document.createElement('div');
-    title.className = 'nf-panel-title';
-    title.textContent = 'Galeri Ending';
-    const sub = document.createElement('p');
-    sub.className = 'nf-panel-body';
-    sub.style.fontSize = '14px';
-    sub.style.opacity = '0.82';
-    sub.textContent = `${unlocked.size} dari ${gameData.ending.length} ending telah dibuka.`;
-
-    const grid = document.createElement('div');
-    grid.className = 'nf-gallery-grid';
-    for (const ending of gameData.ending) {
-      const isOpen = unlocked.has(ending.id);
-      const card = document.createElement('div');
-      card.className = `nf-gallery-card${isOpen ? ' unlocked' : ''}`;
-      const tag = document.createElement('div');
-      tag.className = 'nf-kick';
-      tag.style.fontSize = '11px';
-      tag.textContent = isOpen ? `TERBUKA · ${ending.id}` : `TERKUNCI · ${ending.id}`;
-      const h = document.createElement('div');
-      h.style.fontSize = '16px';
-      h.style.fontWeight = '800';
-      h.style.marginTop = '6px';
-      h.textContent = isOpen ? ending.judul : '???';
-      const p = document.createElement('p');
-      p.style.fontSize = '13px';
-      p.style.lineHeight = '1.45';
-      p.style.marginTop = '8px';
-      p.style.opacity = isOpen ? '0.92' : '0.6';
-      p.textContent = isOpen
-        ? ending.teks ?? ''
-        : 'Capai kombinasi indikator yang berbeda di akhir Bab 4 untuk membuka ending ini.';
-      card.append(tag, h, p);
-      grid.appendChild(card);
-    }
-
-    const footer = document.createElement('div');
-    footer.className = 'nf-panel-footer';
-    const closeBtn = document.createElement('button');
-    closeBtn.className = 'nf-btn nf-btn-primary nf-btn-sm';
-    closeBtn.textContent = 'Tutup';
-    closeBtn.addEventListener('click', () => dim.remove());
-    footer.appendChild(closeBtn);
-    panel.append(title, sub, grid, footer);
-    dim.appendChild(panel);
-    dim.addEventListener('click', (e) => {
-      if (e.target === dim) dim.remove();
-    });
-    stage.appendChild(dim);
-  }
-
-  private openSettingsModal(stage: HTMLDivElement): void {
+  private renderAtur(): void {
     const current = audioManager.getSettings();
-    const dim = document.createElement('div');
-    dim.className = 'nf-dim';
-    const panel = document.createElement('div');
-    panel.className = 'nf-panel';
-    panel.style.maxWidth = '500px';
+    const stage = drawDummyScreen(
+      `<div class="nf-panel" style="left:340px;top:170px;width:600px;padding:34px 40px">
+        <div class="nf-kick">PENGATURAN</div>
+        <div style="font-size:28px;font-weight:900;margin:6px 0 18px">Suara & Preferensi</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:16px">
+          <span>Suara gim (BGM &amp; SFX)</span>
+          <button class="nf-btn o" style="height:38px;font-size:14px" data-act="mute">${current.muted ? 'Mati' : 'Aktif'}</button>
+        </div>
+        <div style="font-size:14px;opacity:.75;line-height:1.5">Contoh isi lanjutan: volume musik, volume efek suara, dan ukuran teks.</div>
+        <div style="text-align:right;margin-top:24px"><button class="nf-btn y" data-act="back">Kembali</button></div>
+      </div>`,
+      'Pengaturan',
+    );
 
-    const title = document.createElement('div');
-    title.className = 'nf-panel-title';
-    title.textContent = 'Pengaturan';
-
-    const rowMute = document.createElement('div');
-    rowMute.style.display = 'flex';
-    rowMute.style.alignItems = 'center';
-    rowMute.style.justifyContent = 'space-between';
-    rowMute.style.marginTop = '12px';
-    const muteLabel = document.createElement('span');
-    muteLabel.textContent = 'Suara Gim (BGM & SFX)';
-    muteLabel.style.fontWeight = '700';
-    const muteBtn = document.createElement('button');
-    muteBtn.className = 'nf-btn nf-btn-outline nf-btn-sm';
-    muteBtn.textContent = current.muted ? 'Mati (Mute)' : 'Aktif';
-    muteBtn.addEventListener('click', () => {
+    stage.querySelector('[data-act="mute"]')?.addEventListener('click', (e) => {
       const next = !audioManager.getSettings().muted;
       audioManager.setMuted(next);
-      muteBtn.textContent = next ? 'Mati (Mute)' : 'Aktif';
+      const btn = e.currentTarget as HTMLButtonElement;
+      btn.textContent = next ? 'Mati' : 'Aktif';
     });
-    rowMute.append(muteLabel, muteBtn);
-
-    const rowVol = document.createElement('div');
-    rowVol.style.marginTop = '16px';
-    const volLabel = document.createElement('div');
-    volLabel.textContent = `Volume: ${Math.round(current.volume * 100)}%`;
-    volLabel.style.fontWeight = '700';
-    volLabel.style.marginBottom = '8px';
-    const slider = document.createElement('input');
-    slider.type = 'range';
-    slider.min = '0';
-    slider.max = '100';
-    slider.value = String(Math.round(current.volume * 100));
-    slider.style.width = '100%';
-    slider.addEventListener('input', () => {
-      const v = Number(slider.value) / 100;
-      audioManager.setVolume(v);
-      volLabel.textContent = `Volume: ${slider.value}%`;
+    stage.querySelector('[data-act="back"]')?.addEventListener('click', () => {
+      audioManager.playSfx(this, 'g2_sfx_klik', 'click');
+      this.renderMenu();
     });
-    rowVol.append(volLabel, slider);
-
-    const note = document.createElement('p');
-    note.style.marginTop = '16px';
-    note.style.fontSize = '12px';
-    note.style.opacity = '0.72';
-    note.textContent =
-      'Berkas MP3 audio dari LD (BGM & SFX) otomatis aktif setelah ditaruh di public/assets/.';
-
-    const footer = document.createElement('div');
-    footer.className = 'nf-panel-footer';
-    const closeBtn = document.createElement('button');
-    closeBtn.className = 'nf-btn nf-btn-primary nf-btn-sm';
-    closeBtn.textContent = 'Simpan';
-    closeBtn.addEventListener('click', () => dim.remove());
-    footer.appendChild(closeBtn);
-
-    panel.append(title, rowMute, rowVol, note, footer);
-    dim.appendChild(panel);
-    dim.addEventListener('click', (e) => {
-      if (e.target === dim) dim.remove();
-    });
-    stage.appendChild(dim);
   }
 }
