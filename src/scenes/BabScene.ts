@@ -418,26 +418,28 @@ export class BabScene extends Phaser.Scene {
     const otherKey = (this.bab.keputusan.pembicara ?? 'mika').toLowerCase();
     const otherPor = POR_BY_NAME[otherKey] ?? FIGMA_ASSETS.por_mika;
     const flagHtml = pil.efek.flag?.belajar_bareng
-      ? '<div style="margin-top:8px;font-size:14px;color:#ffd23e;font-weight:700">★ Janji belajar bareng tersimpan</div>'
-      : '';
+      ? `<div style="display:flex;align-items:center;gap:10px;font-size:15px;color:#ffd23e;font-weight:700"><img src="${FIGMA_ASSETS.star_gold}" alt="" style="width:32px;height:32px;object-fit:contain;flex:none" /><span>Janji belajar bareng tersimpan</span></div>`
+      : '<div></div>';
 
     const stage = drawScreen(
       `${renderBgImg(this.bgSrc())}
       ${renderChapHtml(this.bab.waktu ?? '', this.bab.lokasi ?? '')}
       ${renderHudHtml(this.gameData, delta)}
       <div class="nf-dim"></div>
-      <div class="nf-portrait-frame" style="left:68px;top:210px;width:236px;height:320px">
+      <div class="nf-portrait-frame" style="left:68px;top:200px;width:262px;height:336px">
         <img src="${FIGMA_ASSETS.por_naomi}" alt="Naomi" />
       </div>
-      <div class="nf-portrait-frame" style="right:68px;top:210px;width:236px;height:320px">
+      <div class="nf-portrait-frame" style="right:56px;top:200px;width:262px;height:336px">
         <img src="${otherPor}" alt="${escHtml(this.bab.keputusan.pembicara ?? '')}" />
       </div>
-      <div class="nf-panel-gold" style="left:328px;top:224px;width:624px;min-height:260px;padding:42px 32px 26px;display:flex;flex-direction:column">
+      <div class="nf-panel-gold" style="left:344px;top:224px;width:596px;min-height:292px;padding:42px 32px 24px;display:flex;flex-direction:column">
         <div class="nf-ribbon-purple">Yang terjadi</div>
-        <div style="font-size:20px;font-weight:500;line-height:1.5;margin-bottom:18px">${escHtml(pil.reaksi)}</div>
+        <div style="font-size:20px;font-weight:600;line-height:1.48;margin-bottom:20px">${escHtml(pil.reaksi)}</div>
         <div>${renderChipsHtml(this.gameData, delta)}</div>
-        ${flagHtml}
-        <div style="margin-top:auto;text-align:right;padding-top:12px"><button class="nf-btn-teal" style="width:154px;height:52px" data-act="next">Lanjut</button></div>
+        <div style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:16px">
+          ${flagHtml}
+          <button class="nf-btn-teal" style="width:154px;height:52px;flex:none" data-act="next">Lanjut</button>
+        </div>
       </div>`,
       pil.id,
     );
