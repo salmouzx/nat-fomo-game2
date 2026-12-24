@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="210" height="70" viewBox="0 0 210 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="NAT-FOMO/komponen/tombol-biru">
+<rect id="tebal bawah" x="5" y="5" width="200" height="60" rx="13" fill="#143089"/>
+<rect id="tepi" x="5" y="5" width="200" height="55" rx="13" fill="#1B47B4"/>
+<rect id="garis terang" x="8" y="8" width="194" height="49" rx="10.9" fill="#8CC6FF"/>
+<rect id="isi" x="9.8" y="9.8" width="190.4" height="44.8" rx="9.64" fill="url(#paint0_linear_0_189)"/>
+<path id="kilap" opacity="0.85" d="M15.8 22.44C14.66 20.9867 14.82 19.69 16.28 18.55L21.19 14.71C22.65 13.57 23.95 13.73 25.09 15.19L25.23 15.37C26.37 16.83 26.21 18.13 24.75 19.27L19.84 23.1C18.38 24.24 17.08 24.0833 15.94 22.63L15.8 22.44Z" fill="#CFE6FF"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_189" x1="9.8" y1="9.8" x2="9.8" y2="54.6" gradientUnits="userSpaceOnUse">
+<stop stop-color="#3380F5"/>
+<stop offset="1" stop-color="#1A55C8"/>
+</linearGradient>
+</defs>
+</svg>

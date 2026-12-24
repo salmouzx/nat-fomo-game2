@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="480" height="612" viewBox="0 0 480 612" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="NAT-FOMO/hp-minigame/bingkai-hp">
+<path id="tombol samping" d="M0 152C0 150.667 0.666667 150 2 150H6C7.33333 150 8 150.667 8 152V202C8 203.333 7.33333 204 6 204H2C0.666667 204 0 203.333 0 202V152Z" fill="#FFA92E"/>
+<path id="tombol samping_2" d="M0 216C0 214.667 0.666667 214 2 214H6C7.33333 214 8 214.667 8 216V266C8 267.333 7.33333 268 6 268H2C0.666667 268 0 267.333 0 266V216Z" fill="#FFA92E"/>
+<path id="tombol samping_3" d="M472 172C472 170.667 472.667 170 474 170H478C479.333 170 480 170.667 480 172V244C480 245.333 479.333 246 478 246H474C472.667 246 472 245.333 472 244V172Z" fill="#FFA92E"/>
+<rect id="tebal bawah" x="12.5" y="20.5" width="455" height="579" rx="26" stroke-width="17" stroke="#36208F"/>
+<rect id="badan" x="12.5" y="8.5" width="455" height="579" rx="26" stroke-width="17" stroke="#7D5CF6"/>
+<rect id="garis terang" x="6.4" y="2.4" width="467.2" height="591.2" rx="31" stroke-width="2.6" stroke="#AB8FFF"/>
+<rect id="bayangan dalam" x="20" y="16" width="440" height="564" rx="20" stroke-width="3" stroke="#4A2FB8"/>
+<rect id="speaker" x="194" y="6.4" width="92" height="5" rx="2.5" fill="#36208F"/>
+<rect id="kamera" x="296" y="6" width="6" height="6" rx="3" fill="#AB8FFF"/>
+</g>
+</svg>

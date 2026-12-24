@@ -1,3 +1,36 @@
+:root {
+  --nf-font-display: 'Fredoka', 'Rubik', system-ui, sans-serif;
+  --nf-font-body: 'Rubik', system-ui, sans-serif;
+  --nf-bg-deep: #24196b;
+  --nf-bg-top: #5240dc;
+  --nf-bg-bot: #29207e;
+  --nf-panel-top: #4939c8;
+  --nf-panel-bot: #3425a0;
+  --nf-panel-rim: #7a6bf5;
+  --nf-panel-edge: #1e1469;
+  --nf-panel-base: #140c4c;
+  --nf-gold: #ffb51f;
+  --nf-gold-hi: #ffe680;
+  --nf-gold-edge: #c26a1c;
+  --nf-gold-base: #7a2f1f;
+  --nf-teal-top: #4deebb;
+  --nf-teal-bot: #12c596;
+  --nf-teal-rim: #9dffe0;
+  --nf-teal-edge: #0b8b82;
+  --nf-teal-base: #07636e;
+  --nf-blue-top: #3380f5;
+  --nf-blue-bot: #1a55c8;
+  --nf-blue-rim: #8cc6ff;
+  --nf-blue-edge: #1b47b4;
+  --nf-blue-base: #143089;
+  --nf-amber-top: #ffd84a;
+  --nf-amber-bot: #ffb21f;
+  --nf-amber-rim: #fff0a0;
+  --nf-amber-edge: #c8641b;
+  --nf-amber-base: #8f3a1f;
+  --nf-ink: #1e1469;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -8,12 +41,12 @@
 html,
 body,
 #app {
-  height: 100%;
   width: 100%;
-  background: #140a2b;
-  font-family: Montserrat, system-ui, sans-serif;
-  color: #fff;
+  height: 100%;
   overflow: hidden;
+  background: #140c4c;
+  font-family: var(--nf-font-body);
+  color: #fff;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -31,9 +64,10 @@ body,
   height: 720px;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #3b1f6e 0%, #652f8e 55%, #8e44ad 100%);
+  background: linear-gradient(180deg, var(--nf-bg-top) 0%, #3a2cb5 55%, var(--nf-bg-bot) 100%);
   transform-origin: center;
   flex: none;
+  user-select: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -54,45 +88,18 @@ body,
 }
 
 #nf-stage button:focus-visible {
-  outline: 3px solid #fcd34d;
+  outline: 3px solid #ffe066;
   outline-offset: 3px;
 }
 
-.nf-blob {
+.nf-fade {
   position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
+  inset: 0;
+  animation: nfFi 0.22s ease;
 }
 
-.nf-ph {
-  position: absolute;
-  border: 3px dashed rgba(255, 255, 255, 0.55);
-  border-radius: 22px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 15px;
-  padding: 16px;
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.nf-ph b {
-  font-size: 17px;
-  margin-bottom: 5px;
-}
-
-.nf-ph.sm {
-  font-size: 12px;
-  border-width: 2px;
-  border-radius: 14px;
-  padding: 8px;
-}
-
-.nf-ph.sm b {
-  font-size: 13px;
+@keyframes nfFi {
+  from { opacity: 0; }
 }
 
 .nf-bgimg {
@@ -102,129 +109,190 @@ body,
   background-position: center;
 }
 
-.nf-bgimg::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(20, 8, 45, 0.45),
-    rgba(20, 8, 45, 0) 22%,
-    rgba(20, 8, 45, 0) 70%,
-    rgba(20, 8, 45, 0.45)
-  );
-}
-
-.nf-por {
-  position: absolute;
-  border-radius: 22px;
-  background-size: cover;
-  background-position: top center;
-  border: 3px solid #fff;
-  box-shadow: 0 14px 40px rgba(20, 8, 45, 0.45);
-  background-color: #f28c28;
-}
-
 .nf-dim {
   position: absolute;
   inset: 0;
-  background: rgba(20, 8, 45, 0.6);
+  background: rgba(20, 12, 76, 0.56);
+  backdrop-filter: blur(2px);
 }
 
-.nf-panel {
+/* Panel gelap Opsi D (bevel 3D ungu) */
+.nf-panel-dark {
   position: absolute;
-  background: rgba(43, 22, 82, 0.92);
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  border-radius: 24px;
-  box-shadow: 0 18px 50px rgba(20, 8, 45, 0.45);
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.06) 1.5px, transparent 1.5px) 0 0 / 26px 26px,
+    linear-gradient(180deg, var(--nf-panel-top) 0%, var(--nf-panel-bot) 100%);
+  border: 3px solid var(--nf-panel-edge);
+  border-radius: 18px;
+  box-shadow:
+    inset 0 2px 0 var(--nf-panel-rim),
+    0 5px 0 var(--nf-panel-base),
+    0 16px 36px rgba(10, 6, 40, 0.42);
 }
 
-#nf-stage .nf-btn {
+/* Panel bingkai emas Opsi D */
+.nf-panel-gold {
+  position: absolute;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.06) 2px, transparent 2px) 0 0 / 28px 28px,
+    linear-gradient(180deg, #5546dd 0%, #33229c 100%);
+  border: 5px solid var(--nf-gold);
+  border-radius: 22px;
+  box-shadow:
+    inset 0 0 0 2px var(--nf-gold-hi),
+    0 0 0 3px var(--nf-gold-edge),
+    0 7px 0 3px var(--nf-gold-base),
+    0 22px 48px rgba(10, 6, 40, 0.5);
+}
+
+/* Panel terang bingkai emas (Hasil Triage / Anggaran) */
+.nf-panel-light-gold {
+  position: absolute;
+  background: linear-gradient(180deg, #f8faff 0%, #e4ecff 100%);
+  color: var(--nf-ink);
+  border: 5px solid var(--nf-gold);
+  border-radius: 22px;
+  box-shadow:
+    inset 0 0 0 2px var(--nf-gold-hi),
+    0 0 0 3px var(--nf-gold-edge),
+    0 7px 0 3px var(--nf-gold-base),
+    0 22px 48px rgba(10, 6, 40, 0.5);
+}
+
+/* Panel putih biru (Debrief & kartu notifikasi) */
+.nf-card-light {
+  background: linear-gradient(180deg, #ffffff 0%, #e4ecff 100%);
+  color: var(--nf-ink);
+  border: 3px solid #6a78f0;
+  border-radius: 16px;
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    0 5px 0 #3f45bf,
+    0 12px 24px rgba(10, 6, 40, 0.25);
+}
+
+/* Tombol 3D glossy Opsi D */
+#nf-stage .nf-btn-teal {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
-  border-radius: 999px;
+  height: 54px;
+  padding: 0 30px;
+  border-radius: 14px;
+  font-family: var(--nf-font-display);
+  font-size: 21px;
+  font-weight: 600;
+  color: #063b3e;
+  background: linear-gradient(180deg, var(--nf-teal-top) 0%, var(--nf-teal-bot) 100%);
+  border: 3px solid var(--nf-teal-edge);
+  box-shadow:
+    inset 0 3px 0 var(--nf-teal-rim),
+    0 5px 0 var(--nf-teal-base),
+    0 10px 20px rgba(7, 30, 50, 0.35);
+  transition: transform 0.1s ease, filter 0.1s ease;
   white-space: nowrap;
-  height: 50px;
-  font-size: 17px;
-  padding: 0 24px;
 }
 
-#nf-stage .nf-btn.y {
-  background: #fcd34d;
-  color: #3b1f6e;
+#nf-stage .nf-btn-teal:hover { filter: brightness(1.06); transform: translateY(-1px); }
+#nf-stage .nf-btn-teal:active { transform: translateY(3px); box-shadow: inset 0 2px 0 var(--nf-teal-rim), 0 2px 0 var(--nf-teal-base); }
+
+#nf-stage .nf-btn-blue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  padding: 0 26px;
+  border-radius: 14px;
+  font-family: var(--nf-font-display);
+  font-size: 19px;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(180deg, var(--nf-blue-top) 0%, var(--nf-blue-bot) 100%);
+  border: 3px solid var(--nf-blue-edge);
+  box-shadow:
+    inset 0 3px 0 var(--nf-blue-rim),
+    0 5px 0 var(--nf-blue-base),
+    0 10px 20px rgba(7, 20, 60, 0.35);
+  transition: transform 0.1s ease, filter 0.1s ease;
+  white-space: nowrap;
 }
 
-#nf-stage .nf-btn.o {
-  border: 2.5px solid rgba(255, 255, 255, 0.8);
-}
+#nf-stage .nf-btn-blue:hover { filter: brightness(1.07); transform: translateY(-1px); }
+#nf-stage .nf-btn-blue:active { transform: translateY(3px); box-shadow: inset 0 2px 0 var(--nf-blue-rim), 0 2px 0 var(--nf-blue-base); }
 
-.nf-kick {
-  font-size: 13px;
-  color: #fcd34d;
-  font-weight: 800;
-  letter-spacing: 2px;
-}
-
+/* Chapter badge (kiri atas) */
 .nf-chap {
   position: absolute;
-  left: 30px;
-  top: 24px;
-  background: rgba(43, 22, 82, 0.88);
-  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  left: 24px;
+  top: 20px;
+  min-width: 248px;
+  padding: 10px 18px 12px;
+  background: linear-gradient(180deg, var(--nf-panel-top) 0%, var(--nf-panel-bot) 100%);
+  border: 3px solid var(--nf-panel-edge);
   border-radius: 14px;
-  padding: 8px 16px;
-  z-index: 3;
+  box-shadow: inset 0 2px 0 var(--nf-panel-rim), 0 4px 0 var(--nf-panel-base);
+  z-index: 6;
 }
 
-.nf-chap .b {
-  font-size: 18px;
-  font-weight: 800;
+.nf-chap-kick {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #ffd23e;
+  text-transform: uppercase;
 }
 
+.nf-chap-title {
+  font-family: var(--nf-font-display);
+  font-size: 19px;
+  font-weight: 600;
+  color: #fff;
+  margin-top: 1px;
+}
+
+/* HUD 5 Indikator (kanan atas) */
 .nf-hud {
   position: absolute;
-  right: 24px;
-  top: 24px;
+  right: 22px;
+  top: 20px;
   display: flex;
   gap: 8px;
-  z-index: 3;
+  z-index: 6;
 }
 
 .nf-hi {
-  background: rgba(43, 22, 82, 0.88);
-  border: 1.5px solid rgba(255, 255, 255, 0.25);
-  border-radius: 12px;
-  padding: 6px 10px;
-  width: 118px;
-  transition: transform 0.3s;
+  width: 120px;
+  padding: 7px 10px 8px;
+  background: linear-gradient(180deg, var(--nf-panel-top) 0%, var(--nf-panel-bot) 100%);
+  border: 3px solid var(--nf-panel-edge);
+  border-radius: 13px;
+  box-shadow: inset 0 2px 0 var(--nf-panel-rim), 0 4px 0 var(--nf-panel-base);
+  transition: transform 0.25s ease, border-color 0.25s ease;
 }
 
-.nf-hi.up {
-  transform: scale(1.12);
-  border-color: #86efac;
-}
+.nf-hi.up { transform: scale(1.08); border-color: #4deebb; }
+.nf-hi.dn { transform: scale(1.08); border-color: #ff6b81; }
 
-.nf-hi.dn {
-  transform: scale(1.12);
-  border-color: #fca5a5;
-}
-
-.nf-hi .nm {
-  font-size: 11px;
-  font-weight: 700;
+.nf-hi-top {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.nf-ic {
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
-  display: inline-block;
+.nf-hi-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
   flex: none;
+}
+
+.nf-hi-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .nf-pips {
@@ -235,216 +303,413 @@ body,
 
 .nf-pips i {
   flex: 1;
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.2);
+  height: 9px;
+  border-radius: 4px;
+  background: #2a1d84;
+  border: 1.5px solid #140c4d;
 }
 
 .nf-pips i.on {
-  background: #fcd34d;
+  background: linear-gradient(180deg, #ffe066 0%, #ffb220 100%);
+  border-color: #7f2838;
 }
 
-#nf-stage .nf-mark {
+/* Menu bubbles (F01) */
+.nf-menu-bubble {
   position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 10px 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #e4ecff 100%);
+  color: var(--nf-ink);
+  border: 3px solid #5a7bf0;
+  border-radius: 14px;
+  box-shadow: inset 0 2px 0 #fff, 0 4px 0 #3b45b8, 0 10px 22px rgba(10, 6, 40, 0.3);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.nf-menu-bubble-av {
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  background: #fcd34d;
-  color: #3b1f6e;
-  font-weight: 900;
-  font-size: 18px;
-  box-shadow: 0 0 0 6px rgba(252, 211, 77, 0.3);
-  animation: nfPulse 1.6s infinite;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-#nf-stage .nf-mark.done {
-  background: #fff;
-  box-shadow: none;
-  opacity: 0.6;
-  animation: none;
-}
-
-#nf-stage .nf-mark.req::after {
-  content: 'Wajib';
-  position: absolute;
-  top: -20px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 10px;
-  background: #f472b6;
-  color: #fff;
-  padding: 1px 6px;
-  border-radius: 6px;
-  font-weight: 800;
-}
-
-@keyframes nfPulse {
-  50% {
-    box-shadow: 0 0 0 12px rgba(252, 211, 77, 0.12);
-  }
-}
-
-.nf-tip {
-  position: absolute;
-  font-size: 12px;
-  font-weight: 700;
-  background: rgba(255, 255, 255, 0.92);
-  color: #3b1f6e;
-  padding: 3px 9px;
-  border-radius: 8px;
-  pointer-events: none;
-}
-
-.nf-hint {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 22px;
-  background: rgba(43, 22, 82, 0.92);
-  border: 1.5px solid rgba(255, 255, 255, 0.25);
-  border-radius: 999px;
-  padding: 10px 22px;
-  font-size: 15px;
-  white-space: nowrap;
-  display: flex;
-  gap: 14px;
-  align-items: center;
-}
-
-.nf-hint b {
-  color: #fcd34d;
-}
-
-#nf-stage .nf-opt {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  text-align: left;
-  border: 2px solid rgba(255, 255, 255, 0.5);
-  border-radius: 16px;
-  padding: 12px 16px;
-  font-size: 16px;
-  font-weight: 600;
-  margin-bottom: 10px;
-}
-
-#nf-stage .nf-opt:hover:not(.lock) {
-  background: rgba(252, 211, 77, 0.12);
-  border-color: #fcd34d;
-}
-
-#nf-stage .nf-opt .l {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: #fcd34d;
-  color: #3b1f6e;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border-radius: 10px;
+  object-fit: cover;
+  object-position: top center;
+  border: 2px solid #5a7bf0;
+  background: #6fc4ff;
   flex: none;
 }
 
-#nf-stage .nf-opt.lock {
-  opacity: 0.45;
-  border-style: dashed;
-  cursor: not-allowed;
-}
-
-#nf-stage .nf-opt.lock .l {
-  background: rgba(255, 255, 255, 0.3);
-  color: #fff;
-}
-
-.nf-why {
-  margin-left: auto;
+.nf-menu-bubble-who {
   font-size: 12px;
   font-weight: 700;
-  color: #fcd34d;
+  color: #3a62e0;
+}
+
+/* Eksplorasi Hotspot (! / ?) */
+#nf-stage .nf-hotspot {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  transform-origin: left center;
+  transition: transform 0.14s ease;
+  z-index: 4;
+}
+
+#nf-stage .nf-hotspot:hover {
+  transform: scale(1.07);
+  z-index: 5;
+}
+
+.nf-hotspot-icon-wrap {
+  position: relative;
+  width: 46px;
+  height: 50px;
+  flex: none;
+  z-index: 2;
+}
+
+.nf-hotspot-icon-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.nf-hotspot-shake {
+  position: absolute;
+  inset: -8px -12px;
+  width: calc(100% + 24px) !important;
+  height: calc(100% + 16px) !important;
+  pointer-events: none;
+  animation: nfShake 1.4s ease-in-out infinite;
+}
+
+@keyframes nfShake {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.08); opacity: 0.55; }
+}
+
+.nf-hotspot-label {
+  margin-left: -10px;
+  padding: 5px 14px 5px 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #e4ecff 100%);
+  color: #1e1469;
+  border: 2.5px solid #5a7bf0;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 #3b45b8;
+  font-size: 13px;
+  font-weight: 700;
   white-space: nowrap;
 }
 
-.nf-chg {
+#nf-stage .nf-hotspot.is-done {
+  opacity: 0.72;
+}
+
+/* Sprite karakter di area eksplorasi */
+.nf-char-sprite {
+  position: absolute;
+  pointer-events: none;
+  object-fit: contain;
+  transform-origin: bottom center;
+  z-index: 3;
+}
+
+/* Kontrol D-pad & WASD (F05/F11/F15/F21) */
+.nf-dpad-img-wrap {
+  position: absolute;
+  left: 34px;
+  bottom: 26px;
+  width: 134px;
+  height: 142px;
+  z-index: 6;
+}
+
+.nf-dpad-hit {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  opacity: 0;
+}
+
+.nf-wasd {
+  position: absolute;
+  left: 184px;
+  bottom: 34px;
+  display: grid;
+  grid-template-columns: repeat(3, 30px);
+  grid-template-rows: repeat(2, 30px);
+  gap: 4px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.nf-wasd img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+/* Hint pill bawah */
+.nf-hint-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  min-width: 390px;
+  padding: 10px 24px 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: linear-gradient(180deg, var(--nf-panel-top) 0%, var(--nf-panel-bot) 100%);
+  border: 3px solid var(--nf-panel-edge);
+  border-radius: 16px;
+  box-shadow: inset 0 2px 0 var(--nf-panel-rim), 0 5px 0 var(--nf-panel-base);
+  font-size: 16px;
+  font-weight: 700;
+  z-index: 6;
+  white-space: nowrap;
+}
+
+/* Header ribbon ungu (F08, F13, F25) */
+.nf-ribbon-purple {
+  position: absolute;
+  top: -18px;
+  left: -10px;
+  padding: 8px 34px 10px 22px;
+  background: linear-gradient(180deg, #8b77ff 0%, #5c45e0 100%);
+  color: #fff;
+  font-family: var(--nf-font-display);
+  font-size: 19px;
+  font-weight: 600;
+  border: 2.5px solid #2b1e8c;
+  clip-path: polygon(0 0, 100% 0, 91% 50%, 100% 100%, 0 100%);
+  box-shadow: 0 4px 0 #1e1468;
+}
+
+/* Bingkai potret emas (F08, F13) */
+.nf-portrait-frame {
+  position: absolute;
+  border-radius: 18px;
+  border: 5px solid var(--nf-gold);
+  box-shadow: inset 0 0 0 2px var(--nf-gold-hi), 0 0 0 3px var(--nf-gold-edge), 0 6px 0 3px var(--nf-gold-base);
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.2) 2px, transparent 2px) 0 0 / 24px 24px,
+    linear-gradient(180deg, #6fc4ff 0%, #4a56e8 100%);
+  overflow: hidden;
+}
+
+.nf-portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+/* Tombol pilihan keputusan (F07, F13) */
+#nf-stage .nf-choice-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px 15px;
+  border-radius: 13px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #fff;
+  background: linear-gradient(180deg, #6354ea 0%, #4736c4 100%);
+  border: 2.5px solid #2b1e8c;
+  box-shadow: inset 0 2px 0 #9485ff, 0 4px 0 #1e1468;
+  margin-bottom: 12px;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+#nf-stage .nf-choice-opt:hover:not(.lock) {
+  color: #2c1b04;
+  background: linear-gradient(180deg, var(--nf-amber-top) 0%, var(--nf-amber-bot) 100%);
+  border-color: var(--nf-amber-edge);
+  box-shadow: inset 0 2px 0 var(--nf-amber-rim), 0 4px 0 var(--nf-amber-base);
+  transform: translateY(-2px);
+}
+
+#nf-stage .nf-choice-opt .ltr {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--nf-font-display);
+  font-weight: 700;
+  font-size: 18px;
+  color: #fff;
+  background: linear-gradient(180deg, #3380f5 0%, #1a55c8 100%);
+  border: 2px solid #143089;
+  box-shadow: inset 0 2px 0 #8cc6ff;
+  flex: none;
+}
+
+#nf-stage .nf-choice-opt.lock {
+  opacity: 0.5;
+  border-style: dashed;
+  cursor: not-allowed;
+  filter: grayscale(0.45);
+}
+
+/* Chip perubahan indikator (F08, F10, F20) */
+.nf-stat-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 15px;
-  font-weight: 800;
-  border-radius: 999px;
-  padding: 7px 14px;
+  gap: 8px;
+  padding: 7px 14px 8px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 700;
   margin: 0 8px 8px 0;
 }
 
-.nf-up2 {
-  background: #c9f2dc;
-  color: #0d6b3d;
+.nf-stat-chip.up {
+  color: #063b3e;
+  background: linear-gradient(180deg, #4deebb 0%, #12c596 100%);
+  border: 2.5px solid #0b8b82;
+  box-shadow: inset 0 2px 0 #9dffe0, 0 3px 0 #07636e;
 }
 
-.nf-dn2 {
-  background: #fbd0d6;
-  color: #9b1c2e;
+.nf-stat-chip.dn {
+  color: #5b0917;
+  background: linear-gradient(180deg, #ff8fa3 0%, #f43f5e 100%);
+  border: 2.5px solid #be123c;
+  box-shadow: inset 0 2px 0 #fecdd3, 0 3px 0 #881337;
 }
 
-#nf-stage .nf-card {
-  background: #fff;
-  color: #2b1a4a;
-  border-radius: 16px;
-  padding: 12px 14px;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+.nf-stat-chip.neu {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  border: 2px solid rgba(255, 255, 255, 0.3);
 }
 
-#nf-stage .nf-drop {
+/* Layar HP Keputusan Bab 1 (F07) */
+.nf-phone-shell {
   position: absolute;
-  border: 3px dashed;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.06);
+  left: 404px;
+  top: 90px;
+  width: 472px;
+  height: 590px;
+  background: linear-gradient(180deg, #9886ff 0%, #6f5ce8 100%);
+  border: 5px solid #2b1e8c;
+  border-radius: 36px;
+  padding: 16px 14px 18px;
+  box-shadow: 0 12px 0 #1b1263, 0 24px 55px rgba(8, 4, 30, 0.55);
+}
+
+.nf-phone-screen {
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #eaf0ff 0%, #cfdcff 100%);
+  border: 3px solid #2b1e8c;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.nf-phone-head {
+  background: linear-gradient(180deg, #5b8cff 0%, #3a62e0 100%);
+  border-bottom: 4px solid #2a45ad;
+  color: #fff;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nf-chat-bubble-in {
+  position: relative;
+  background: linear-gradient(180deg, #ffffff 0%, #e4ecff 100%);
+  color: #1e1469;
+  border: 2.5px solid #5a7bf0;
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  max-width: 92%;
+  box-shadow: 0 3px 0 #3b45b8;
+}
+
+/* Mekanik 1 Trays (F09) */
+#nf-stage .nf-tray-btn {
+  position: absolute;
+  width: 274px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  transition: background 0.2s;
+  text-align: center;
+  transition: transform 0.14s ease;
 }
 
-#nf-stage .nf-drop:hover {
-  background: rgba(255, 255, 255, 0.14);
+#nf-stage .nf-tray-btn:hover {
+  transform: translateY(-6px) scale(1.03);
 }
 
-.nf-row {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  padding: 9px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+#nf-stage .nf-tray-btn img {
+  width: 274px;
+  height: 196px;
+  object-fit: contain;
+  display: block;
 }
 
-.nf-tag {
-  font-size: 12px;
-  font-weight: 800;
-  border-radius: 999px;
-  padding: 4px 10px;
-}
-
-.nf-fade {
+/* Mekanik 2 Kolom Anggaran (F19) */
+#nf-stage .nf-budget-col {
   position: absolute;
-  inset: 0;
-  animation: nfFi 0.25s ease;
+  top: 204px;
+  width: 280px;
+  height: 400px;
+  border-radius: 18px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  transition: transform 0.12s ease;
 }
 
-@keyframes nfFi {
-  from {
-    opacity: 0;
-  }
+#nf-stage .nf-budget-col:hover {
+  transform: translateY(-2px);
+}
+
+.nf-budget-col-inner {
+  flex: 1;
+  background: linear-gradient(180deg, #f4f7ff 0%, #e6eeff 100%);
+  border-radius: 12px;
+  padding: 10px;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+/* Baris Review Hasil (F10, F20) */
+.nf-result-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1.5px solid #cbd5f5;
 }
 
 .nf-qa-id-badge {
   position: absolute;
-  right: 18px;
-  bottom: 10px;
+  right: 16px;
+  bottom: 8px;
   background: rgba(15, 23, 42, 0.9);
   border: 1px solid #38bdf8;
   color: #bae6fd;

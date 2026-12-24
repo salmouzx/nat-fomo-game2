@@ -1,26 +1,12 @@
 import type { EfekPerubahan, GameData, SyaratKondisi } from '../types/index.ts';
+import { FIGMA_ASSETS, INDICATOR_ICON_MAP } from './figmaAssets.ts';
 import { getGameState } from './state.ts';
 
 let uiRootEl: HTMLDivElement | null = null;
 let stageEl: HTMLDivElement | null = null;
 let resizeBound = false;
 
-export const DUMMY_IMG: Record<string, string> = {
-  op_01: '/assets/dummy/op_01.jpg',
-  op_02: '/assets/dummy/op_02.jpg',
-  op_03: '/assets/dummy/op_03.jpg',
-  bg_kamar: '/assets/dummy/bg_kamar.jpg',
-  bg_kelas: '/assets/dummy/bg_kelas.jpg',
-  bg_publik: '/assets/dummy/bg_publik.jpg',
-  bg_ulangan: '/assets/dummy/bg_ulangan.jpg',
-  end_1: '/assets/dummy/end_1.jpg',
-  end_2: '/assets/dummy/end_2.jpg',
-  end_3: '/assets/dummy/end_3.jpg',
-  por_naomi: '/assets/dummy/por_naomi.jpg',
-  por_kenji: '/assets/dummy/por_kenji.jpg',
-  por_mika: '/assets/dummy/por_mika.jpg',
-  por_sachi: '/assets/dummy/por_sachi.jpg',
-};
+export const DUMMY_IMG = FIGMA_ASSETS;
 
 export function escHtml(s: unknown): string {
   return String(s).replace(/[&<>"']/g, (c) => {
@@ -89,27 +75,20 @@ export function getUiStage(): HTMLDivElement {
   return stageEl!;
 }
 
-export function drawDummyScreen(innerHtml: string, qaId?: string): HTMLDivElement {
+export function drawScreen(innerHtml: string, qaId?: string): HTMLDivElement {
   const stage = getUiStage();
-  const blobs =
-    '<div class="nf-blob" style="left:-120px;top:-140px;width:420px;height:420px;background:radial-gradient(circle,rgba(252,211,77,.2),transparent 70%)"></div>' +
-    '<div class="nf-blob" style="right:-160px;bottom:-200px;width:560px;height:560px;background:radial-gradient(circle,rgba(236,72,153,.26),transparent 70%)"></div>';
   const qaBadge =
     isQaMode() && qaId ? `<div class="nf-qa-id-badge">ID: ${escHtml(qaId)}</div>` : '';
-  stage.innerHTML = `<div class="nf-fade">${blobs}${innerHtml}${qaBadge}</div>`;
+  stage.innerHTML = `<div class="nf-fade">${innerHtml}${qaBadge}</div>`;
   return stage;
 }
 
-export function renderBgImg(imgKey: string): string {
-  return `<div class="nf-bgimg" style="background-image:url(${DUMMY_IMG[imgKey] ?? ''})"></div>`;
-}
-
-export function renderPorImg(imgKey: string, style: string): string {
-  return `<div class="nf-por" style="${style};background-image:url(${DUMMY_IMG[imgKey] ?? ''})"></div>`;
+export function renderBgImg(src: string): string {
+  return `<div class="nf-bgimg" style="background-image:url(${src})"></div>`;
 }
 
 export function renderChapHtml(kicker: string, title: string): string {
-  return `<div class="nf-chap"><div class="nf-kick">${escHtml(kicker)}</div><div class="b">${escHtml(title)}</div></div>`;
+  return `<div class="nf-chap"><div class="nf-chap-kick">${escHtml(kicker)}</div><div class="nf-chap-title">${escHtml(title)}</div></div>`;
 }
 
 export function renderHudHtml(
@@ -124,8 +103,9 @@ export function renderHudHtml(
       const delta = highlightDelta[ind.id] ?? 0;
       const cls = delta > 0 ? ' up' : delta < 0 ? ' dn' : '';
       const max = ind.max ?? 5;
+      const iconUrl = INDICATOR_ICON_MAP[ind.id] ?? '';
       const pips = Array.from({ length: max }, (_, i) => `<i class="${i < val ? 'on' : ''}"></i>`).join('');
-      return `<div class="nf-hi${cls}" title="${escHtml(ind.nama)}: ${val} dari ${max}"><div class="nm"><span class="nf-ic" style="background:${ind.warna ?? '#fcd34d'}"></span>${escHtml(ind.nama)}</div><div class="nf-pips">${pips}</div></div>`;
+      return `<div class="nf-hi${cls}" title="${escHtml(ind.nama)}: ${val} dari ${max}"><div class="nf-hi-top"><img class="nf-hi-icon" src="${iconUrl}" alt="" /><span class="nf-hi-name">${escHtml(ind.nama)}</span></div><div class="nf-pips">${pips}</div></div>`;
     })
     .join('')}</div>`;
 }
@@ -137,13 +117,14 @@ export function renderChipsHtml(
   const nameMap = new Map(gameData.indikator.map((i) => [i.id, i.nama]));
   const parts = Object.entries(deltaMap)
     .filter(([, v]) => v !== 0)
-    .map(
-      ([k, v]) =>
-        `<span class="nf-chg ${v > 0 ? 'nf-up2' : 'nf-dn2'}">${v > 0 ? '▲' : '▼'} ${escHtml(nameMap.get(k) ?? k)} ${v > 0 ? `+${v}` : v}</span>`,
-    );
+    .map(([k, v]) => {
+      const isUp = v > 0;
+      const arrowStyle = isUp ? '' : 'transform:rotate(180deg);filter:hue-rotate(150deg)';
+      return `<span class="nf-stat-chip ${isUp ? 'up' : 'dn'}"><img src="${FIGMA_ASSETS.icon_arrow_up}" alt="" style="width:16px;height:16px;${arrowStyle}" />${escHtml(nameMap.get(k) ?? k)} ${isUp ? `+${v}` : v}</span>`;
+    });
   return (
     parts.join('') ||
-    '<span class="nf-chg" style="background:rgba(255,255,255,.15)">Indikator tidak berubah</span>'
+    '<span class="nf-stat-chip neu">Indikator tidak berubah</span>'
   );
 }
 

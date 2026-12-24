@@ -1,0 +1,21 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="300" height="450" viewBox="0 0 300 450" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="NAT-FOMO/hp-minigame/kolom-tabungan">
+<rect id="tebal bawah" x="10" y="15" width="280" height="425" rx="16" fill="#1E1468"/>
+<rect id="tepi" x="10" y="10" width="280" height="425" rx="16" fill="#2B1E8C"/>
+<rect id="garis terang" x="13" y="13" width="274" height="419" rx="13.6" fill="#9485FF"/>
+<rect id="kepala" x="14.8" y="14.8" width="270.4" height="415.2" rx="12.4" fill="url(#paint0_linear_0_462)"/>
+<rect id="bayangan dalam" x="21" y="64" width="258" height="359" rx="9" fill="#2B1E8C"/>
+<rect id="isi" x="21" y="67" width="258" height="356" rx="9" fill="url(#paint1_linear_0_462)"/>
+<path id="kilap" opacity="0.85" d="M20.8 28.21C19.7 26.7967 19.8567 25.5367 21.27 24.43L26.49 20.35C27.8967 19.25 29.1533 19.4067 30.26 20.82L30.4 20.99C31.5 22.4033 31.3433 23.6633 29.93 24.77L24.71 28.85C23.3033 29.95 22.0467 29.7933 20.94 28.38L20.8 28.21Z" fill="#D9D3FF"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_462" x1="14.8" y1="14.8" x2="14.8" y2="430" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6354EA"/>
+<stop offset="1" stop-color="#4736C4"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_462" x1="21" y1="67" x2="21" y2="423" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E4ECFF"/>
+<stop offset="1" stop-color="white"/>
+</linearGradient>
+</defs>
+</svg>

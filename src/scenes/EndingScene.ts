@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
 import { audioManager } from '../systems/audio.ts';
+import { FIGMA_ASSETS, INDICATOR_ICON_MAP } from '../systems/figmaAssets.ts';
 import { goToTarget } from '../systems/flow.ts';
 import { getGameState } from '../systems/state.ts';
 import { clearProgress, unlockEnding } from '../systems/storage.ts';
-import { drawDummyScreen, DUMMY_IMG, escHtml } from '../systems/ui.ts';
+import { drawScreen, escHtml } from '../systems/ui.ts';
 import type { DebriefConfig, EndingConfig, GameData } from '../types/index.ts';
 
 interface EndingSceneInitData {
@@ -11,6 +12,12 @@ interface EndingSceneInitData {
   fromQa?: boolean;
   data?: EndingConfig;
 }
+
+const END_IMG: Record<string, string> = {
+  end_1: FIGMA_ASSETS.end_1,
+  end_2: FIGMA_ASSETS.end_2,
+  end_3: FIGMA_ASSETS.end_3,
+};
 
 export class EndingScene extends Phaser.Scene {
   private ending!: EndingConfig;
@@ -55,22 +62,31 @@ export class EndingScene extends Phaser.Scene {
       .map((ind) => {
         const val = snap?.indikator[ind.id] ?? ind.nilaiAwal;
         const max = ind.max ?? 5;
+        const iconUrl = INDICATOR_ICON_MAP[ind.id] ?? '';
         const pips = Array.from(
           { length: max },
-          (_, i) => `<i class="${i < val ? 'on' : ''}" style="height:9px"></i>`,
+          (_, i) => `<i class="${i < val ? 'on' : ''}" style="height:14px"></i>`,
         ).join('');
-        return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:7px"><div style="width:110px;font-size:13px;font-weight:700">${escHtml(ind.nama)}</div><div class="nf-pips" style="flex:1;margin:0">${pips}</div><b style="width:20px;color:#fcd34d">${val}</b></div>`;
+        return `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <img src="${iconUrl}" alt="" style="width:28px;height:28px;object-fit:contain;flex:none" />
+          <div style="width:94px;font-size:15px;font-weight:700">${escHtml(ind.nama)}</div>
+          <div class="nf-pips" style="flex:1;margin:0;gap:5px">${pips}</div>
+          <b style="width:22px;text-align:right;font-family:var(--nf-font-display);font-size:19px;color:#ffd23e">${val}</b>
+        </div>`;
       })
       .join('');
 
-    const stage = drawDummyScreen(
-      `<div class="nf-por" style="left:40px;top:40px;width:640px;bottom:40px;background:#2b1652 url(${DUMMY_IMG[this.ending.id] ?? ''}) center/contain no-repeat"></div>
-      <div class="nf-panel" style="left:710px;top:60px;width:530px;bottom:60px;padding:30px">
-        <div class="nf-kick">ENDING · ${escHtml(this.ending.id)}</div>
-        <div style="font-size:34px;font-weight:900;line-height:1.1;margin:6px 0 10px">${escHtml(this.ending.judul)}</div>
-        <div style="font-size:16px;line-height:1.55;margin-bottom:18px">${escHtml(this.ending.teks ?? '')}</div>
-        ${barsHtml}
-        <div style="position:absolute;right:30px;bottom:26px"><button class="nf-btn y" data-act="debrief">Lihat refleksi</button></div>
+    const endingNum = this.ending.id.replace('end_', '');
+    const stage = drawScreen(
+      `<div class="nf-portrait-frame" style="left:40px;top:172px;width:650px;height:380px;background:#1e1469;padding:6px">
+        <img src="${END_IMG[this.ending.id] ?? FIGMA_ASSETS.end_1}" alt="${escHtml(this.ending.judul)}" style="border-radius:10px;object-fit:cover" />
+      </div>
+      <div class="nf-panel-gold" style="left:722px;top:64px;width:514px;height:590px;padding:42px 32px 26px;display:flex;flex-direction:column">
+        <div class="nf-ribbon-purple">Ending ${escHtml(endingNum)}</div>
+        <div style="font-family:var(--nf-font-display);font-size:32px;font-weight:700;line-height:1.15;margin:6px 0 14px">${escHtml(this.ending.judul)}</div>
+        <div style="font-size:16px;line-height:1.55;color:#eef2ff;margin-bottom:26px">${escHtml(this.ending.teks ?? '')}</div>
+        <div>${barsHtml}</div>
+        <div style="margin-top:auto;text-align:right"><button class="nf-btn-teal" style="width:206px;height:54px" data-act="debrief">Lihat refleksi</button></div>
       </div>`,
       this.ending.id,
     );
@@ -86,7 +102,14 @@ export class EndingScene extends Phaser.Scene {
     const statCards = this.gameData.indikator
       .map((ind) => {
         const val = snap?.indikator[ind.id] ?? ind.nilaiAwal;
-        return `<div class="nf-panel" style="position:relative;flex:1;padding:12px 14px;border-radius:16px"><div style="font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center"><span class="nf-ic" style="background:${ind.warna ?? '#fcd34d'}"></span>${escHtml(ind.nama)}</div><div style="font-size:28px;font-weight:900;color:#fcd34d">${val}<span style="font-size:14px;color:#fff;opacity:.7"> / ${ind.max ?? 5}</span></div></div>`;
+        const iconUrl = INDICATOR_ICON_MAP[ind.id] ?? '';
+        return `<div class="nf-panel-dark" style="position:relative;flex:1;padding:12px 16px;display:flex;align-items:center;gap:12px">
+          <img src="${iconUrl}" alt="" style="width:46px;height:46px;object-fit:contain;flex:none" />
+          <div>
+            <div style="font-size:14px;font-weight:700;color:#fff">${escHtml(ind.nama)}</div>
+            <div style="font-family:var(--nf-font-display);font-size:28px;font-weight:700;color:#ffd23e;line-height:1.05">${val} <span style="font-size:18px;color:#e0e7ff">/ ${ind.max ?? 5}</span></div>
+          </div>
+        </div>`;
       })
       .join('');
 
@@ -95,26 +118,35 @@ export class EndingScene extends Phaser.Scene {
         ? this.debrief.pertanyaanRefleksi
         : [this.debrief?.refleksi ?? ''];
 
-    const cols: Array<[string, string[]]> = [
-      ['Refleksi', refItems],
-      ['Tanda bahaya', this.debrief?.tandaBahaya ?? []],
-      ['Tips', this.debrief?.tips ?? []],
+    const cols: Array<[string, string, string[]]> = [
+      ['Refleksi', FIGMA_ASSETS.deb_refleksi, refItems],
+      ['Tanda bahaya', FIGMA_ASSETS.deb_bahaya, this.debrief?.tandaBahaya ?? []],
+      ['Tips', FIGMA_ASSETS.deb_tips, this.debrief?.tips ?? []],
     ];
 
     const colsHtml = cols
       .map(
-        ([t, a]) =>
-          `<div style="flex:1;background:#fff;color:#2b1a4a;border-radius:20px;padding:20px 22px;height:340px"><div style="font-size:20px;font-weight:900;color:#652f8e;margin-bottom:10px">${escHtml(t)}</div>${a.map((x) => `<div style="font-size:15px;line-height:1.45;margin-bottom:10px;padding-left:14px;position:relative"><span style="position:absolute;left:0;color:#e0a800">•</span>${escHtml(x)}</div>`).join('')}</div>`,
+        ([t, iconUrl, a]) =>
+          `<div class="nf-card-light" style="flex:1;padding:24px 26px;height:352px">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+              <img src="${iconUrl}" alt="" style="width:42px;height:42px;object-fit:contain" />
+              <div style="font-family:var(--nf-font-display);font-size:24px;font-weight:700;color:#1e1469">${escHtml(t)}</div>
+            </div>
+            ${a.map((x) => `<div style="display:flex;gap:10px;font-size:16px;font-weight:500;line-height:1.45;margin-bottom:14px;color:#1e1469"><span style="width:10px;height:10px;border-radius:3px;background:#ffb220;margin-top:6px;flex:none"></span><span>${escHtml(x)}</span></div>`).join('')}
+          </div>`,
       )
       .join('');
 
-    const stage = drawDummyScreen(
-      `<div style="position:absolute;left:0;right:0;top:34px;text-align:center"><div class="nf-kick">DEBRIEF</div><div style="font-size:36px;font-weight:900">Minggu Naomi sudah selesai</div></div>
-      <div style="position:absolute;left:60px;right:60px;top:120px;display:flex;gap:12px">${statCards}</div>
-      <div style="position:absolute;left:60px;right:60px;top:230px;display:flex;gap:16px">${colsHtml}</div>
-      <div style="position:absolute;left:0;right:0;bottom:36px;display:flex;gap:14px;justify-content:center">
-        <button class="nf-btn y" data-act="restart">Main lagi</button>
-        <button class="nf-btn o" data-act="home">Kembali ke menu</button>
+    const stage = drawScreen(
+      `<div style="position:absolute;left:0;right:0;top:32px;text-align:center">
+        <div style="font-size:14px;font-weight:700;letter-spacing:1.6px;color:#ffd23e">DEBRIEF</div>
+        <div style="font-family:var(--nf-font-display);font-size:38px;font-weight:700;color:#fff;margin-top:2px">Minggu Naomi sudah selesai</div>
+      </div>
+      <div style="position:absolute;left:56px;right:56px;top:124px;display:flex;gap:14px">${statCards}</div>
+      <div style="position:absolute;left:56px;right:56px;top:234px;display:flex;gap:18px">${colsHtml}</div>
+      <div style="position:absolute;left:0;right:0;bottom:34px;display:flex;gap:16px;justify-content:center">
+        <button class="nf-btn-teal" style="width:196px;height:54px" data-act="restart">Main lagi</button>
+        <button class="nf-btn-blue" style="width:216px;height:54px" data-act="home">Kembali ke menu</button>
       </div>`,
       this.debrief?.id ?? 'debrief',
     );

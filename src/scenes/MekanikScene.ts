@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
 import { audioManager } from '../systems/audio.ts';
+import { BUDGET_ICON_MAP, FIGMA_ASSETS } from '../systems/figmaAssets.ts';
 import { goToTarget, persistCurrentState } from '../systems/flow.ts';
 import { getGameState } from '../systems/state.ts';
 import {
   computeActualDelta,
-  drawDummyScreen,
+  drawScreen,
   escHtml,
   formatClock,
   formatRupiah,
@@ -19,6 +20,18 @@ interface MekanikSceneInitData {
   fromQa?: boolean;
   data?: MekanikData;
 }
+
+const TRAY_IMG_BY_ID: Record<string, string> = {
+  buka: FIGMA_ASSETS.m1_tray_buka,
+  nanti: FIGMA_ASSETS.m1_tray_nanti,
+  abaikan: FIGMA_ASSETS.m1_tray_abaikan,
+};
+
+const COL_STYLE_BY_ID: Record<string, { bg: string; edge: string; base: string }> = {
+  butuh: { bg: 'linear-gradient(180deg,#4deebb 0%,#12c596 100%)', edge: '#0b8b82', base: '#07636e' },
+  ingin: { bg: 'linear-gradient(180deg,#ff6b81 0%,#e11d48 100%)', edge: '#be123c', base: '#881337' },
+  tabung: { bg: 'linear-gradient(180deg,#7b6ef6 0%,#4e3ec7 100%)', edge: '#2b1e8c', base: '#1b1263' },
+};
 
 export class MekanikScene extends Phaser.Scene {
   private mek!: MekanikData;
@@ -84,8 +97,8 @@ export class MekanikScene extends Phaser.Scene {
       if (t) {
         t.textContent =
           this.mek.tipe === 'budget'
-            ? `Waktu ${formatClock(this.timeLeft)}`
-            : `00:${String(this.timeLeft).padStart(2, '0')}`;
+            ? formatClock(this.timeLeft)
+            : `${formatClock(this.timeLeft)} · Notifikasi ${Math.min(this.step + 1, this.mek.item.length)} dari ${this.mek.item.length}`;
       }
       if (this.timeLeft <= 0) {
         this.clearTimer();
@@ -106,24 +119,31 @@ export class MekanikScene extends Phaser.Scene {
     const n = this.mek.item[this.step];
     const cats = this.mek.kategori ?? [];
 
-    const stage = drawDummyScreen(
+    const stage = drawScreen(
       `${renderChapHtml('MEKANIK 1', this.mek.judul)}
       ${renderHudHtml(this.gameData)}
-      <div class="nf-panel" style="left:500px;top:110px;width:280px;padding:10px 14px;text-align:center;border-radius:999px">
-        <b style="color:#fcd34d" id="nf-tm">00:${String(this.timeLeft).padStart(2, '0')}</b> · Notifikasi ${this.step + 1} dari ${this.mek.item.length}
+      <div class="nf-panel-dark" style="left:470px;top:116px;width:340px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 16px">
+        <img src="${FIGMA_ASSETS.m1_timer}" alt="" style="width:28px;height:28px;object-fit:contain" />
+        <span id="nf-tm" style="font-size:16px;font-weight:700">${formatClock(this.timeLeft)} · Notifikasi ${this.step + 1} dari ${this.mek.item.length}</span>
       </div>
-      <div class="nf-card" style="position:absolute;left:430px;top:178px;width:420px;padding:18px 20px;transform:rotate(-2deg)">
-        <div style="display:flex;gap:12px;align-items:center">
-          <span class="nf-ic" style="width:42px;height:42px;border-radius:12px;background:#ede5f7"></span>
-          <div><b style="color:#652f8e">${escHtml(n.pengirim ?? '')}</b><div style="font-size:12px;color:#777">baru saja</div></div>
+      <div class="nf-card-light" style="position:absolute;left:430px;top:202px;width:420px;min-height:132px;padding:18px 20px;display:flex;gap:16px;align-items:center">
+        <div style="width:74px;height:74px;border-radius:14px;background:#e4ecff;border:2.5px solid #6a78f0;display:flex;align-items:center;justify-content:center;flex:none">
+          <img src="${FIGMA_ASSETS.m1_sender_group}" alt="" style="width:52px;height:52px;object-fit:contain" />
         </div>
-        <div style="font-size:19px;font-weight:700;margin-top:10px">"${escHtml(n.pertanyaan)}"</div>
-        <div style="font-size:12px;color:#9a8ab0;margin-top:8px">Pilih kotak tujuan di bawah</div>
+        <div>
+          <div style="font-size:14px;font-weight:700;color:#3a62e0">${escHtml(n.pengirim ?? '')}</div>
+          <div style="font-size:20px;font-weight:700;line-height:1.3;margin-top:4px;color:#1e1469">${escHtml(n.pertanyaan)}</div>
+        </div>
       </div>
+      <img src="${FIGMA_ASSETS.m1_hand}" alt="" style="position:absolute;left:878px;top:234px;width:72px;height:72px;object-fit:contain;pointer-events:none" />
       ${cats
         .map(
           (c, i) =>
-            `<button class="nf-drop" style="left:${140 + i * 350}px;top:440px;width:300px;height:190px;border-color:${c.warna ?? '#fcd34d'}" data-m1="${escHtml(c.id)}"><div style="font-size:24px;font-weight:900">${escHtml(c.label)}</div><div style="font-size:14px;opacity:.8;margin-top:4px">${escHtml(c.sublabel ?? '')}</div></button>`,
+            `<button class="nf-tray-btn" style="left:${153 + i * 350}px;top:392px" data-m1="${escHtml(c.id)}">
+              <img src="${TRAY_IMG_BY_ID[c.id] ?? ''}" alt="${escHtml(c.label)}" />
+              <div style="font-family:var(--nf-font-display);font-size:24px;font-weight:700;margin-top:10px;color:#fff">${escHtml(c.label)}</div>
+              <div style="font-size:14px;color:#e0e7ff;margin-top:2px">${escHtml(c.sublabel ?? '')}</div>
+            </button>`,
         )
         .join('')}`,
       this.mek.id,
@@ -179,13 +199,13 @@ export class MekanikScene extends Phaser.Scene {
       'MEKANIK 1',
       this.mek.judul,
       `${ok} dari ${this.mek.item.length} benar`,
+      '',
       delta,
       rows,
     );
   }
 
   private computeRemainingSaldo(): number {
-    // Sesuai Dummy NAT-FOMO.html: Kebutuhan dan Tabungan memotong saldo berjalan
     const spent = this.mek.item.reduce((sum, it) => {
       const placed = this.ans.get(it.id);
       return sum + (placed && placed !== 'ingin' ? (it.harga ?? 0) : 0);
@@ -195,47 +215,63 @@ export class MekanikScene extends Phaser.Scene {
 
   private renderM2(): void {
     const bal = this.computeRemainingSaldo();
+    const pct = Math.max(0, Math.min(100, (bal / this.startingSaldo) * 100));
     const cats = this.mek.kategori ?? [];
+
+    const makeCard = (it: MekanikData['item'][number], inCol = false): string => {
+      const iconUrl = BUDGET_ICON_MAP[it.id] ?? '';
+      return `<button class="nf-card-light" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;outline:${this.selId === it.id ? '4px solid #ffd23e' : 'none'}" data-${inCol ? 'unplace' : 'sel'}="${escHtml(it.id)}">
+        <img src="${iconUrl}" alt="" style="width:42px;height:42px;object-fit:contain;flex:none" />
+        <div>
+          <div style="font-size:14px;font-weight:700;color:#1e1469;line-height:1.2">${escHtml(it.pertanyaan)}</div>
+          <div style="font-size:14px;font-weight:800;color:#3a62e0;margin-top:3px">${formatRupiah(it.harga ?? 0)}</div>
+        </div>
+      </button>`;
+    };
+
     const pool = this.mek.item
       .filter((it) => !this.ans.has(it.id))
-      .map(
-        (it) =>
-          `<button class="nf-card" style="display:block;width:100%;text-align:left;margin-bottom:10px;outline:${this.selId === it.id ? '3px solid #fcd34d' : 'none'}" data-sel="${escHtml(it.id)}"><b>${escHtml(it.pertanyaan)}</b><div style="color:#652f8e;font-weight:800">${formatRupiah(it.harga ?? 0)}</div></button>`,
-      )
+      .map((it) => makeCard(it, false))
       .join('');
 
     const colsHtml = cats
       .map((c, j) => {
+        const st = COL_STYLE_BY_ID[c.id] ?? COL_STYLE_BY_ID.tabung;
         const itemsHtml = this.mek.item
           .filter((it) => this.ans.get(it.id) === c.id)
-          .map(
-            (it) =>
-              `<div class="nf-card" style="padding:10px 12px;margin-bottom:8px;font-size:14px"><b>${escHtml(it.pertanyaan)}</b><div style="color:#652f8e;font-weight:800">${formatRupiah(it.harga ?? 0)}</div></div>`,
-          )
+          .map((it) => makeCard(it, true))
           .join('');
-        return `<button class="nf-drop" style="left:${360 + j * 300}px;top:200px;width:280px;height:420px;border-color:${c.warna ?? '#fcd34d'};justify-content:flex-start;padding:14px;align-items:stretch;text-align:left" data-m2="${escHtml(c.id)}"><div style="font-size:20px;font-weight:900;margin-bottom:10px">${escHtml(c.label)}</div>${itemsHtml}</button>`;
+        return `<button class="nf-budget-col" style="left:${362 + j * 300}px;background:${st.bg};border:3px solid ${st.edge};box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 6px 0 ${st.base}" data-m2="${escHtml(c.id)}">
+          <div style="font-family:var(--nf-font-display);font-size:21px;font-weight:700;text-align:center;color:#fff;padding-top:2px">${escHtml(c.label)}</div>
+          <div class="nf-budget-col-inner">${itemsHtml}</div>
+        </button>`;
       })
       .join('');
 
-    const stage = drawDummyScreen(
+    const stage = drawScreen(
       `${renderChapHtml('MEKANIK 2', this.mek.judul)}
       ${renderHudHtml(this.gameData)}
-      <div class="nf-panel" style="left:30px;top:110px;width:1220px;padding:14px 22px;display:flex;align-items:center;gap:18px;border-radius:18px">
-        <div style="font-size:14px;font-weight:700">Saldo</div>
-        <div style="flex:1;height:16px;border-radius:8px;background:rgba(255,255,255,.18);overflow:hidden">
-          <div style="width:${(Math.max(0, bal) / this.startingSaldo) * 100}%;height:100%;background:${bal < 0 ? '#f87171' : '#fcd34d'}"></div>
+      <div class="nf-panel-dark" style="left:24px;top:114px;width:1232px;height:64px;padding:0 22px;display:flex;align-items:center;gap:16px">
+        <img src="${FIGMA_ASSETS.m2_wallet}" alt="" style="width:40px;height:40px;object-fit:contain" />
+        <span style="font-family:var(--nf-font-display);font-size:19px;font-weight:600">Saldo</span>
+        <div style="flex:1;height:20px;border-radius:999px;background:#1a1160;border:2.5px solid #8172ff;overflow:hidden">
+          <div style="width:${pct}%;height:100%;border-radius:999px;background:${bal < 0 ? 'linear-gradient(180deg,#ff8fa3,#f43f5e)' : 'linear-gradient(180deg,#4deebb,#12c596)'};transition:width .25s ease"></div>
         </div>
-        <div style="font-size:20px;font-weight:900;color:${bal < 0 ? '#fca5a5' : '#fcd34d'}">${formatRupiah(bal)}</div>
-        <div style="font-size:14px;opacity:.8">dari ${formatRupiah(this.startingSaldo)}</div>
-        <div style="font-size:16px;font-weight:800" id="nf-tm">Waktu ${formatClock(this.timeLeft)}</div>
+        <span style="font-family:var(--nf-font-display);font-size:23px;font-weight:700;color:${bal < 0 ? '#ff8fa3' : '#ffd23e'}">${formatRupiah(bal)}</span>
+        <span style="font-size:13px;color:#dbe4ff">dari ${formatRupiah(this.startingSaldo)}</span>
+        <img src="${FIGMA_ASSETS.m2_timer}" alt="" style="width:32px;height:32px;object-fit:contain;margin-left:8px" />
+        <span id="nf-tm" style="font-family:var(--nf-font-display);font-size:20px;font-weight:600;width:58px">${formatClock(this.timeLeft)}</span>
       </div>
-      <div style="position:absolute;left:30px;top:200px;width:300px">
-        <div class="nf-kick" style="margin-bottom:8px">BELUM DITEMPATKAN</div>
-        ${pool || '<div style="opacity:.7;font-size:14px">Semua item sudah ditempatkan</div>'}
-        <div style="font-size:12px;opacity:.7;margin-top:6px">Klik item, lalu klik kolom tujuan</div>
+
+      <div style="position:absolute;left:28px;top:204px;width:308px;display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:13px;font-weight:700;letter-spacing:1px;color:#ffd23e">BELUM DITEMPATKAN</div>
+        ${pool || '<div style="opacity:.8;font-size:14px">Semua item sudah ditempatkan</div>'}
+        <div style="text-align:center;margin-top:8px"><img src="${FIGMA_ASSETS.m1_hand}" alt="" style="width:58px;height:58px;object-fit:contain" /></div>
       </div>
+
       ${colsHtml}
-      <button class="nf-btn y" style="position:absolute;right:30px;bottom:44px;height:52px" data-act="save">Simpan anggaran</button>`,
+
+      <button class="nf-btn-teal" style="position:absolute;right:38px;bottom:24px;width:236px;height:56px" data-act="save">Simpan anggaran</button>`,
       this.mek.id,
     );
 
@@ -246,11 +282,21 @@ export class MekanikScene extends Phaser.Scene {
       });
     });
 
+    stage.querySelectorAll<HTMLButtonElement>('[data-unplace]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.unplace;
+        if (id) {
+          this.ans.delete(id);
+          this.renderM2();
+        }
+      });
+    });
+
     stage.querySelectorAll<HTMLButtonElement>('[data-m2]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (!this.selId) return;
-        const catId = btn.dataset.m2 ?? '';
-        this.ans.set(this.selId, catId);
+        this.ans.set(this.selId, btn.dataset.m2 ?? '');
         this.selId = null;
         audioManager.playSfx(this, 'g2_sfx_koin', 'click');
         this.renderM2();
@@ -301,7 +347,8 @@ export class MekanikScene extends Phaser.Scene {
     this.renderHasil(
       'MEKANIK 2',
       this.mek.judul,
-      `${ok} dari ${this.mek.item.length} benar · sisa saldo ${formatRupiah(bal)}`,
+      `${ok} dari ${this.mek.item.length} benar`,
+      `Sisa saldo ${formatRupiah(bal)}`,
       delta,
       rows,
     );
@@ -311,27 +358,44 @@ export class MekanikScene extends Phaser.Scene {
     kick: string,
     title: string,
     scoreText: string,
+    subScore: string,
     delta: Record<string, number>,
     rows: Array<[string, string, boolean, string, string]>,
   ): void {
     const rowsHtml = rows
       .map(
         ([it, ans, ok, why, mine]) =>
-          `<div class="nf-row"><div style="flex:1"><div style="font-size:15px">${escHtml(it)}</div><div style="font-size:12px;opacity:.7;margin-top:2px">${escHtml(why)}</div></div><div style="width:200px;font-size:13px"><b style="color:#fcd34d">${escHtml(ans)}</b>${ok ? '' : `<div style="opacity:.7">Jawabanmu: ${escHtml(mine)}</div>`}</div><span class="nf-tag ${ok ? 'nf-up2' : 'nf-dn2'}">${ok ? 'Benar' : 'Salah'}</span></div>`,
+          `<div class="nf-result-row">
+            <div style="flex:1">
+              <div style="font-size:15px;font-weight:700;color:#1e1469">${escHtml(it)}</div>
+              <div style="font-size:12.5px;color:#475569;margin-top:2px">${escHtml(why)}</div>
+            </div>
+            <div style="width:180px;font-size:14px;text-align:right">
+              <b style="color:#2b3cb8">${escHtml(ans)}</b>
+              ${ok ? '' : `<div style="font-size:12px;color:#be123c;font-weight:600">Kamu: ${escHtml(mine)}</div>`}
+            </div>
+            <img src="${ok ? FIGMA_ASSETS.icon_check : FIGMA_ASSETS.icon_wrong}" alt="" style="width:38px;height:38px;object-fit:contain;flex:none" />
+            <div style="width:58px;font-size:14px;font-weight:700;color:${ok ? '#0b8b82' : '#be123c'}">${ok ? 'Benar' : 'Salah'}</div>
+          </div>`,
       )
       .join('');
 
-    const stage = drawDummyScreen(
+    const stage = drawScreen(
       `${renderChapHtml(kick, title)}
       ${renderHudHtml(this.gameData, delta)}
-      <div class="nf-panel" style="left:150px;top:100px;width:980px;padding:24px 32px">
-        <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">
-          <div style="font-size:28px;font-weight:900">${escHtml(scoreText)}</div>
-          ${renderChipsHtml(this.gameData, delta)}
+      <div class="nf-panel-light-gold" style="left:150px;top:114px;width:980px;height:560px;padding:24px 36px 20px;display:flex;flex-direction:column">
+        <div style="position:absolute;left:50%;top:-24px;transform:translateX(-50%);width:240px;height:50px;background:linear-gradient(180deg,#ffc93d 0%,#f59e0b 100%);border:3px solid #9a3412;border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #7c2d12">
+          <img src="${FIGMA_ASSETS.ribbon_star}" alt="" style="width:34px;height:34px;object-fit:contain" />
         </div>
-        <div style="font-size:13px;opacity:.75;margin:4px 0 6px">Jawaban benar dan alasannya</div>
-        ${rowsHtml}
-        <div style="text-align:right;margin-top:14px"><button class="nf-btn y" data-act="next">Lanjut</button></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:10px;border-bottom:2px solid #cbd5f5">
+          <div>
+            <div style="font-family:var(--nf-font-display);font-size:28px;font-weight:700;color:#1e1469">${escHtml(scoreText)}</div>
+            ${subScore ? `<div style="font-size:14px;font-weight:700;color:#3a62e0">${escHtml(subScore)}</div>` : ''}
+          </div>
+          <div>${renderChipsHtml(this.gameData, delta)}</div>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding-right:4px">${rowsHtml}</div>
+        <div style="text-align:right;padding-top:12px"><button class="nf-btn-teal" style="width:154px;height:50px" data-act="next">Lanjut</button></div>
       </div>`,
       `${this.mek.id}_hasil`,
     );

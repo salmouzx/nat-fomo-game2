@@ -13,7 +13,7 @@
       "teks": "Nilai Naomi 70. Ada tiga soal yang salah. Catatan guru: pelajari lagi sebelum ulangan.",
       "wajib": true,
       "sekali": true,
-      "posisi": { "x": 598, "y": 458 },
+      "posisi": { "x": 606, "y": 428 },
       "efek": {}
     },
     {
@@ -22,7 +22,7 @@
       "teks": "Kenji: \"Aku dapat 95. Kamu berapa, Naomi?\" Ia lalu memamerkan nilainya ke teman sekelas.",
       "wajib": true,
       "sekali": true,
-      "posisi": { "x": 762, "y": 380 },
+      "posisi": { "x": 918, "y": 312 },
       "efek": {
         "indikator": { "wellbeing": -1 }
       }
@@ -33,7 +33,7 @@
       "teks": "Grup kelas ramai. Teman-teman memamerkan nilai kuis mereka.",
       "wajib": false,
       "sekali": true,
-      "posisi": { "x": 690, "y": 500 },
+      "posisi": { "x": 694, "y": 496 },
       "efek": {
         "indikator": { "attention": -1 }
       }
@@ -44,7 +44,7 @@
       "teks": "Ulangan harian Senin depan. Materinya sama dengan kuis hari ini.",
       "wajib": false,
       "sekali": true,
-      "posisi": { "x": 1090, "y": 190 },
+      "posisi": { "x": 1040, "y": 176 },
       "efek": {}
     },
     {
@@ -53,7 +53,7 @@
       "teks": "Catatan Naomi belum lengkap. Ada dua materi yang belum ia ulang.",
       "wajib": false,
       "sekali": true,
-      "posisi": { "x": 990, "y": 450 },
+      "posisi": { "x": 536, "y": 166 },
       "efek": {
         "indikator": { "academic": 1 }
       }

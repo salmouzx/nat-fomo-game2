@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="NAT-FOMO/tambahan/titik-nonaktif">
+<path id="tebal bawah" d="M10 2H4C1.79086 2 0 3.79086 0 6V10C0 12.2091 1.79086 14 4 14H10C12.2091 14 14 12.2091 14 10V6C14 3.79086 12.2091 2 10 2Z" fill="#1E1468"/>
+<path id="isi" d="M10 0H4C1.79086 0 0 1.79086 0 4V8C0 10.2091 1.79086 12 4 12H10C12.2091 12 14 10.2091 14 8V4C14 1.79086 12.2091 0 10 0Z" fill="url(#paint0_linear_0_34)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_34" x1="0" y1="0" x2="0" y2="12" gradientUnits="userSpaceOnUse">
+<stop stop-color="#9485FF"/>
+<stop offset="1" stop-color="#6354EA"/>
+</linearGradient>
+</defs>
+</svg>

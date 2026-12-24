@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="320" height="84" viewBox="0 0 320 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="NAT-FOMO/hp-minigame/chat-masuk">
+<rect id="tebal bawah" y="4" width="320" height="60" rx="11" fill="#3F45BF"/>
+<path id="ekor tebal" d="M22 56C22 54.6667 22.6667 54 24 54H50C50.6667 54 51.04 54.11 51.12 54.33C51.2 54.5433 50.99 54.87 50.49 55.31V58.03C50.85 58.07 51.06 58.17 51.12 58.33C51.2 58.5433 50.99 58.87 50.49 59.31L23.51 82.69C23.01 83.13 22.6333 83.29 22.38 83.17C22.1267 83.0567 22 82.6667 22 82V56Z" fill="#3F45BF"/>
+<rect id="tepi" width="320" height="60" rx="11" fill="#6A78F0"/>
+<path id="ekor" d="M22 56C22 54.6667 22.6667 54 24 54H50C51.3333 54 51.4967 54.4367 50.49 55.31L23.51 78.69C22.5033 79.5633 22 79.3333 22 78V56Z" fill="#6A78F0"/>
+<rect id="isi" x="2.6" y="2.6" width="314.8" height="54.8" rx="9" fill="url(#paint0_linear_0_381)"/>
+<path id="ekor isi" d="M24.99 56C24.9967 55.3333 25.3333 55 26 55H48C48.6667 55 48.7367 55.2033 48.21 55.61L25.59 72.99C25.0633 73.3967 24.8033 73.2667 24.81 72.6L24.99 56Z" fill="#E4ECFF"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_381" x1="2.6" y1="2.6" x2="2.6" y2="57.4" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="#E4ECFF"/>
+</linearGradient>
+</defs>
+</svg>

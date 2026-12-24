@@ -13,7 +13,7 @@
       "teks": "PR untuk besok belum selesai. Masih ada lima soal lagi.",
       "wajib": true,
       "sekali": true,
-      "posisi": { "x": 638, "y": 298 },
+      "posisi": { "x": 640, "y": 256 },
       "efek": {}
     },
     {
@@ -22,7 +22,7 @@
       "teks": "Mika mengirim 12 pesan: video viral, gosip terbaru, dan tantangan yang sedang ramai. \"Kamu udah lihat belum?\"",
       "wajib": true,
       "sekali": true,
-      "posisi": { "x": 434, "y": 454 },
+      "posisi": { "x": 427, "y": 440 },
       "efek": {}
     },
     {
@@ -31,7 +31,7 @@
       "teks": "Tab media sosial masih terbuka sejak sore. Ada 30 unggahan baru.",
       "wajib": false,
       "sekali": true,
-      "posisi": { "x": 778, "y": 198 },
+      "posisi": { "x": 786, "y": 180 },
       "efek": {
         "indikator": { "attention": -1 }
       }
@@ -42,7 +42,7 @@
       "teks": "Sudah pukul 20.00. Naomi biasanya tidur pukul 22.00.",
       "wajib": false,
       "sekali": true,
-      "posisi": { "x": 818, "y": 68 },
+      "posisi": { "x": 816, "y": 92 },
       "efek": {}
     },
     {
@@ -51,7 +51,7 @@
       "teks": "Semalam Naomi tidur larut karena menonton video. Matanya masih lelah.",
       "wajib": false,
       "sekali": true,
-      "posisi": { "x": 238, "y": 328 },
+      "posisi": { "x": 236, "y": 330 },
       "efek": {}
     }
   ],
