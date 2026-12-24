@@ -54,6 +54,26 @@ const POR_BY_NAME: Record<string, string> = {
   sachi: FIGMA_ASSETS.por_sachi,
 };
 
+const OBJ_ICON_BY_ID: Record<string, string> = {
+  b1_obj_meja: FIGMA_ASSETS.obj_meja_belajar,
+  b1_obj_hp: FIGMA_ASSETS.obj_hp_icon,
+  b1_obj_laptop: FIGMA_ASSETS.obj_laptop,
+  b1_obj_jam: FIGMA_ASSETS.obj_jam_dinding,
+  b1_obj_kasur: FIGMA_ASSETS.obj_kasur,
+  b2_obj_kuis: FIGMA_ASSETS.obj_kertas_kuis,
+  b2_obj_hp: FIGMA_ASSETS.obj_hp_icon,
+  b2_obj_papan: FIGMA_ASSETS.obj_papan_pengumuman,
+  b2_obj_buku: FIGMA_ASSETS.obj_buku_catatan,
+  b3_obj_dompet: FIGMA_ASSETS.obj_dompet,
+  b3_obj_etalase: FIGMA_ASSETS.obj_etalase_tas,
+  b3_obj_sepatu: FIGMA_ASSETS.obj_toko_sepatu,
+  b3_obj_kafe: FIGMA_ASSETS.obj_kafe,
+  b4_obj_meja: FIGMA_ASSETS.obj_meja_belajar,
+  b4_obj_hp: FIGMA_ASSETS.obj_hp_icon,
+  b4_obj_jendela: FIGMA_ASSETS.obj_jendela,
+  b4_obj_jam: FIGMA_ASSETS.obj_jam_dinding,
+};
+
 export class BabScene extends Phaser.Scene {
   private bab!: BabData;
   private gameData!: GameData;
@@ -284,10 +304,11 @@ export class BabScene extends Phaser.Scene {
         : '';
 
     const isChar = obj.nama === 'Kenji' || obj.nama === 'Sachi';
+    const objIcon = OBJ_ICON_BY_ID[obj.id] ?? (obj.nama === 'HP' ? FIGMA_ASSETS.obj_hp_icon : '');
     const mediaHtml = isChar
       ? `<img src="${POR_BY_NAME[obj.nama.toLowerCase()] ?? ''}" alt="${escHtml(obj.nama)}" style="width:100%;height:100%;object-fit:cover;object-position:top center" />`
-      : obj.nama === 'HP'
-        ? `<img src="${FIGMA_ASSETS.obj_hp_icon}" alt="HP" style="width:74%;height:74%;object-fit:contain" />`
+      : objIcon
+        ? `<img src="${objIcon}" alt="${escHtml(obj.nama)}" style="width:78%;height:78%;object-fit:contain" />`
         : `<div style="font-family:var(--nf-font-display);font-size:26px;font-weight:700;color:#fff;text-align:center;padding:12px">${escHtml(obj.nama)}</div>`;
 
     const stage = drawScreen(

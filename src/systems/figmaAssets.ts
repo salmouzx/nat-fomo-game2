@@ -59,6 +59,18 @@ export const FIGMA_ASSETS = {
 
   // Dialog & hasil
   obj_hp_icon: '/assets/figma/892d3448543550b6.svg',
+  obj_meja_belajar: '/assets/figma/obj_meja_belajar.png',
+  obj_laptop: '/assets/figma/obj_laptop.png',
+  obj_jam_dinding: '/assets/figma/obj_jam_dinding.png',
+  obj_kasur: '/assets/figma/obj_kasur.png',
+  obj_kertas_kuis: '/assets/figma/obj_kertas_kuis.png',
+  obj_papan_pengumuman: '/assets/figma/obj_papan_pengumuman.png',
+  obj_buku_catatan: '/assets/figma/obj_buku_catatan.png',
+  obj_dompet: '/assets/figma/obj_dompet.png',
+  obj_etalase_tas: '/assets/figma/obj_etalase_tas.png',
+  obj_toko_sepatu: '/assets/figma/obj_toko_sepatu.png',
+  obj_kafe: '/assets/figma/obj_kafe.png',
+  obj_jendela: '/assets/figma/obj_jendela.png',
   icon_back: '/assets/figma/62b2438ad7afd4af.svg',
   icon_arrow_up: '/assets/figma/d7f339a66dce1972.svg',
   icon_check: '/assets/figma/36716edf77b21f16.svg',
