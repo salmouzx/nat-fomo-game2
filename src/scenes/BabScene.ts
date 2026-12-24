@@ -418,7 +418,7 @@ export class BabScene extends Phaser.Scene {
     const otherKey = (this.bab.keputusan.pembicara ?? 'mika').toLowerCase();
     const otherPor = POR_BY_NAME[otherKey] ?? FIGMA_ASSETS.por_mika;
     const flagHtml = pil.efek.flag?.belajar_bareng
-      ? `<div style="display:flex;align-items:center;gap:10px;font-size:15px;color:#ffd23e;font-weight:700"><img src="${FIGMA_ASSETS.star_gold}" alt="" style="width:32px;height:32px;object-fit:contain;flex:none" /><span>Janji belajar bareng tersimpan</span></div>`
+      ? `<div style="display:flex;align-items:center;gap:10px;font-size:15px;color:#ffd23e;font-weight:700"><img src="${FIGMA_ASSETS.ribbon_star}" alt="" style="width:32px;height:35px;object-fit:contain;flex:none" /><span>Janji belajar bareng tersimpan</span></div>`
       : '<div></div>';
 
     const stage = drawScreen(
