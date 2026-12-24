@@ -14,11 +14,22 @@ export const FIGMA_ASSETS = {
   end_2: '/assets/dummy/end_2.jpg',
   end_3: '/assets/dummy/end_3.jpg',
 
-  // Potret karakter (dari Figma)
+  // Potret karakter (dari Figma - default senang 768x768)
   por_naomi: '/assets/figma/ed5b68d0cbcf1ad6.png',
   por_mika: '/assets/figma/a7f2d9bc19c09883.png',
   por_kenji: '/assets/figma/c6c6a4d48bf849df.png',
   por_sachi: '/assets/figma/df1edca393443056.png',
+
+  // Ekspresi karakter tambahan (export Ioda - Games/NAT-FOMO/ilustrasi/potret)
+  por_naomi_netral: '/assets/figma/ilustrasi/g2_char_naomi_netral.png',
+  por_naomi_cemas: '/assets/figma/ilustrasi/g2_char_naomi_cemas.png',
+  por_naomi_sedih: '/assets/figma/ilustrasi/g2_char_naomi_sedih.png',
+  por_kenji_berpikir: '/assets/figma/ilustrasi/g2_char_kenji_berpikir.png',
+  por_kenji_cemas: '/assets/figma/ilustrasi/g2_char_kenji_cemas.png',
+  por_mika_berpikir: '/assets/figma/ilustrasi/g2_char_mika_berpikir.png',
+  por_mika_kaget: '/assets/figma/ilustrasi/g2_char_mika_kaget.png',
+  por_sachi_menyapa: '/assets/figma/ilustrasi/g2_char_sachi_menyapa.png',
+  por_sachi_cemas: '/assets/figma/ilustrasi/g2_char_sachi_cemas.png',
 
   // Sprite karakter berjalan / berdiri (dari Figma)
   sprite_naomi_kamar: '/assets/figma/e0b710129435c51d.png',
@@ -115,3 +126,55 @@ export const BUDGET_ICON_MAP: Record<string, string> = {
   m2_item_4: FIGMA_ASSETS.m2_item_minuman,
   m2_item_5: FIGMA_ASSETS.m2_item_tabungan,
 };
+
+export type WalkDirection = 'atas' | 'bawah' | 'kiri' | 'kanan';
+
+const makeWalkFrames = (dir: WalkDirection): string[] =>
+  [1, 2, 3, 4, 5, 6].map(
+    (n) => `/assets/figma/ilustrasi/g2_sprite_naomi_${dir}_0${n}.png`,
+  );
+
+export const NAOMI_WALK_FRAMES: Record<WalkDirection, string[]> = {
+  atas: makeWalkFrames('atas'),
+  bawah: makeWalkFrames('bawah'),
+  kiri: makeWalkFrames('kiri'),
+  kanan: makeWalkFrames('kanan'),
+};
+
+export const PORTRAIT_BY_EXPR: Record<string, Record<string, string>> = {
+  naomi: {
+    senang: FIGMA_ASSETS.por_naomi,
+    netral: FIGMA_ASSETS.por_naomi_netral,
+    cemas: FIGMA_ASSETS.por_naomi_cemas,
+    sedih: FIGMA_ASSETS.por_naomi_sedih,
+  },
+  kenji: {
+    senang: FIGMA_ASSETS.por_kenji,
+    netral: FIGMA_ASSETS.por_kenji_berpikir,
+    berpikir: FIGMA_ASSETS.por_kenji_berpikir,
+    cemas: FIGMA_ASSETS.por_kenji_cemas,
+    sedih: FIGMA_ASSETS.por_kenji_cemas,
+  },
+  mika: {
+    senang: FIGMA_ASSETS.por_mika,
+    netral: FIGMA_ASSETS.por_mika_berpikir,
+    berpikir: FIGMA_ASSETS.por_mika_berpikir,
+    kaget: FIGMA_ASSETS.por_mika_kaget,
+    cemas: FIGMA_ASSETS.por_mika_kaget,
+    sedih: FIGMA_ASSETS.por_mika_berpikir,
+  },
+  sachi: {
+    senang: FIGMA_ASSETS.por_sachi,
+    netral: FIGMA_ASSETS.por_sachi_menyapa,
+    menyapa: FIGMA_ASSETS.por_sachi_menyapa,
+    cemas: FIGMA_ASSETS.por_sachi_cemas,
+    sedih: FIGMA_ASSETS.por_sachi_cemas,
+  },
+};
+
+export function getPortrait(name: string, expr = 'senang'): string {
+  const key = name.toLowerCase();
+  const group = PORTRAIT_BY_EXPR[key];
+  if (!group) return FIGMA_ASSETS.por_naomi;
+  return group[expr] ?? group.senang ?? FIGMA_ASSETS.por_naomi;
+}

@@ -1,6 +1,11 @@
 import Phaser from 'phaser';
 import { audioManager } from '../systems/audio.ts';
-import { FIGMA_ASSETS } from '../systems/figmaAssets.ts';
+import {
+  FIGMA_ASSETS,
+  getPortrait,
+  NAOMI_WALK_FRAMES,
+  type WalkDirection,
+} from '../systems/figmaAssets.ts';
 import { goToTarget, persistCurrentState } from '../systems/flow.ts';
 import { getGameState } from '../systems/state.ts';
 import {
@@ -47,13 +52,6 @@ const NAOMI_START_BY_TEMA: Record<string, { x: number; y: number; size: number }
   ulangan: { x: 260, y: 600, size: 330 },
 };
 
-const POR_BY_NAME: Record<string, string> = {
-  naomi: FIGMA_ASSETS.por_naomi,
-  mika: FIGMA_ASSETS.por_mika,
-  kenji: FIGMA_ASSETS.por_kenji,
-  sachi: FIGMA_ASSETS.por_sachi,
-};
-
 const OBJ_ICON_BY_ID: Record<string, string> = {
   b1_obj_meja: FIGMA_ASSETS.obj_meja_belajar,
   b1_obj_hp: FIGMA_ASSETS.obj_hp_icon,
@@ -82,8 +80,9 @@ export class BabScene extends Phaser.Scene {
   private mode: 'explore' | 'obj' | 'kep' | 'akibat' = 'explore';
   private naomiX = 960;
   private naomiY = 580;
-  private naomiFacing = 1;
+  private naomiDir: WalkDirection = 'kiri';
   private walkPhase = 0;
+  private hasWalked = false;
   private touchDir = { x: 0, y: 0 };
   private keysDown = new Set<string>();
   private keyDownFn: ((e: KeyboardEvent) => void) | null = null;
@@ -103,7 +102,9 @@ export class BabScene extends Phaser.Scene {
     const start = NAOMI_START_BY_TEMA[this.bab.tema ?? 'kamar'] ?? NAOMI_START_BY_TEMA.kamar;
     this.naomiX = start.x;
     this.naomiY = start.y;
-    this.naomiFacing = this.bab.tema === 'kamar' ? -1 : 1;
+    this.naomiDir = this.bab.tema === 'kamar' ? 'kiri' : 'kanan';
+    this.walkPhase = 0;
+    this.hasWalked = false;
     this.touchDir = { x: 0, y: 0 };
     this.keysDown.clear();
   }
@@ -144,6 +145,14 @@ export class BabScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
     this.events.once(Phaser.Scenes.Events.DESTROY, cleanup);
 
+    // Preload 24 frame jalan Naomi agar pergantian arah mulus tanpa kedip
+    for (const frames of Object.values(NAOMI_WALK_FRAMES)) {
+      for (const url of frames) {
+        const img = new Image();
+        img.src = url;
+      }
+    }
+
     this.renderBab();
   }
 
@@ -166,16 +175,26 @@ export class BabScene extends Phaser.Scene {
 
     this.naomiX = Phaser.Math.Clamp(this.naomiX + vx * dt, 150, 1130);
     this.naomiY = Phaser.Math.Clamp(this.naomiY + vy * dt, 350, 660);
-    if (Math.abs(vx) > 2) this.naomiFacing = vx < 0 ? -1 : 1;
-    this.walkPhase += dt * 12;
+    if (Math.abs(vx) >= Math.abs(vy)) {
+      this.naomiDir = vx < 0 ? 'kiri' : 'kanan';
+    } else {
+      this.naomiDir = vy < 0 ? 'atas' : 'bawah';
+    }
+    this.hasWalked = true;
+    this.walkPhase += dt * 10;
 
-    const el = document.getElementById('nf-naomi-sprite');
+    const el = document.getElementById('nf-naomi-sprite') as HTMLImageElement | null;
     if (el) {
       const cfg = NAOMI_START_BY_TEMA[this.bab.tema ?? 'kamar'] ?? NAOMI_START_BY_TEMA.kamar;
-      const bob = Math.abs(Math.sin(this.walkPhase)) * 6;
+      const frames = NAOMI_WALK_FRAMES[this.naomiDir];
+      const frameIdx = Math.floor(this.walkPhase) % frames.length;
+      const nextSrc = frames[frameIdx];
+      if (el.getAttribute('src') !== nextSrc) {
+        el.setAttribute('src', nextSrc);
+      }
       el.style.left = `${this.naomiX - cfg.size / 2}px`;
-      el.style.top = `${this.naomiY - cfg.size - bob}px`;
-      el.style.transform = `scaleX(${this.naomiFacing})`;
+      el.style.top = `${this.naomiY - cfg.size}px`;
+      el.style.transform = 'none';
     }
   }
 
@@ -201,7 +220,9 @@ export class BabScene extends Phaser.Scene {
     this.mode = 'explore';
     const tema = this.bab.tema ?? 'kamar';
     const cfg = NAOMI_START_BY_TEMA[tema] ?? NAOMI_START_BY_TEMA.kamar;
-    const naomiSrc = NAOMI_SPRITE_BY_TEMA[tema] ?? FIGMA_ASSETS.sprite_naomi_kamar;
+    const naomiSrc = this.hasWalked
+      ? NAOMI_WALK_FRAMES[this.naomiDir][0]
+      : (NAOMI_SPRITE_BY_TEMA[tema] ?? FIGMA_ASSETS.sprite_naomi_kamar);
     const need = this.bab.objek.filter((o) => o.wajib && !this.seen.has(o.id));
 
     const hotspotsHtml = this.bab.objek
@@ -229,7 +250,7 @@ export class BabScene extends Phaser.Scene {
     const stage = drawScreen(
       `${renderBgImg(this.bgSrc())}
       ${this.npcHtml()}
-      <img id="nf-naomi-sprite" class="nf-char-sprite" src="${naomiSrc}" alt="Naomi" style="left:${this.naomiX - cfg.size / 2}px;top:${this.naomiY - cfg.size}px;width:${cfg.size}px;height:${cfg.size}px;transform:scaleX(${this.naomiFacing})" />
+      <img id="nf-naomi-sprite" class="nf-char-sprite" src="${naomiSrc}" alt="Naomi" style="left:${this.naomiX - cfg.size / 2}px;top:${this.naomiY - cfg.size}px;width:${cfg.size}px;height:${cfg.size}px;transform:none" />
       ${hotspotsHtml}
       ${renderChapHtml(this.bab.waktu ?? '', this.bab.lokasi ?? '')}
       ${renderHudHtml(this.gameData, this.lastDelta)}
@@ -304,9 +325,15 @@ export class BabScene extends Phaser.Scene {
         : '';
 
     const isChar = obj.nama === 'Kenji' || obj.nama === 'Sachi';
+    const charExpr =
+      this.bab.tema === 'ulangan' && obj.nama === 'Kenji'
+        ? 'cemas'
+        : obj.nama === 'Sachi'
+          ? 'menyapa'
+          : 'senang';
     const objIcon = OBJ_ICON_BY_ID[obj.id] ?? (obj.nama === 'HP' ? FIGMA_ASSETS.obj_hp_icon : '');
     const mediaHtml = isChar
-      ? `<img src="${POR_BY_NAME[obj.nama.toLowerCase()] ?? ''}" alt="${escHtml(obj.nama)}" style="width:100%;height:100%;object-fit:cover;object-position:top center" />`
+      ? `<img src="${getPortrait(obj.nama, charExpr)}" alt="${escHtml(obj.nama)}" style="width:100%;height:100%;object-fit:cover;object-position:top center" />`
       : objIcon
         ? `<img src="${objIcon}" alt="${escHtml(obj.nama)}" style="width:78%;height:78%;object-fit:contain" />`
         : `<div style="font-family:var(--nf-font-display);font-size:26px;font-weight:700;color:#fff;text-align:center;padding:12px">${escHtml(obj.nama)}</div>`;
@@ -339,7 +366,9 @@ export class BabScene extends Phaser.Scene {
     this.mode = 'kep';
     const kep = this.bab.keputusan;
     const state = getGameState();
-    const porSrc = POR_BY_NAME[(kep.pembicara ?? 'naomi').toLowerCase()] ?? FIGMA_ASSETS.por_naomi;
+    const kepName = kep.pembicara ?? 'naomi';
+    const kepExpr = this.bab.tema === 'ulangan' && kepName.toLowerCase() === 'kenji' ? 'cemas' : 'senang';
+    const porSrc = getPortrait(kepName, kepExpr);
 
     const opts = kep.pilihan.map((o, i) => {
       const locked =
@@ -440,7 +469,31 @@ export class BabScene extends Phaser.Scene {
     }
 
     const otherKey = (this.bab.keputusan.pembicara ?? 'mika').toLowerCase();
-    const otherPor = POR_BY_NAME[otherKey] ?? FIGMA_ASSETS.por_mika;
+    const naomiMood = pil.mood ?? 'netral';
+    const naomiPor = getPortrait('naomi', naomiMood);
+    const otherExpr =
+      otherKey === 'kenji'
+        ? this.bab.tema === 'ulangan'
+          ? naomiMood === 'senang'
+            ? 'senang'
+            : 'cemas'
+          : naomiMood === 'sedih'
+            ? 'berpikir'
+            : naomiMood === 'cemas'
+              ? 'senang'
+              : 'senang'
+        : otherKey === 'sachi'
+          ? naomiMood === 'sedih'
+            ? 'cemas'
+            : 'senang'
+          : otherKey === 'mika'
+            ? naomiMood === 'senang'
+              ? 'senang'
+              : naomiMood === 'cemas'
+                ? 'kaget'
+                : 'berpikir'
+            : 'senang';
+    const otherPor = getPortrait(otherKey, otherExpr);
     const flagHtml = pil.efek.flag?.belajar_bareng
       ? `<div style="display:flex;align-items:center;gap:10px;font-size:15px;color:#ffd23e;font-weight:700"><img src="${FIGMA_ASSETS.ribbon_star}" alt="" style="width:32px;height:35px;object-fit:contain;flex:none" /><span>Janji belajar bareng tersimpan</span></div>`
       : '<div></div>';
@@ -451,7 +504,7 @@ export class BabScene extends Phaser.Scene {
       ${renderHudHtml(this.gameData, delta)}
       <div class="nf-dim"></div>
       <div class="nf-portrait-frame" style="left:68px;top:200px;width:262px;height:336px">
-        <img src="${FIGMA_ASSETS.por_naomi}" alt="Naomi" />
+        <img src="${naomiPor}" alt="Naomi" />
       </div>
       <div class="nf-portrait-frame" style="right:56px;top:200px;width:262px;height:336px">
         <img src="${otherPor}" alt="${escHtml(this.bab.keputusan.pembicara ?? '')}" />
