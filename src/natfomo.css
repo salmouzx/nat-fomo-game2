@@ -791,3 +791,60 @@ body,
   z-index: 40;
   pointer-events: none;
 }
+
+/* Drag-and-drop Mekanik 1 & 2 (sesuai Storyboard F09 & F19) */
+.nf-draggable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.nf-draggable:active {
+  cursor: grabbing;
+}
+
+.nf-drag-ghost {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.94;
+  transform: translate(-50%, -50%) scale(1.04) rotate(-2deg);
+  filter: drop-shadow(0 14px 24px rgba(10, 6, 40, 0.55));
+}
+
+#nf-stage .nf-tray-btn.is-drop-hover {
+  transform: translateY(-8px) scale(1.06);
+  filter: brightness(1.12);
+}
+
+#nf-stage .nf-budget-col.is-drop-hover {
+  outline: 4px solid #ffd23e;
+  outline-offset: 2px;
+  transform: translateY(-4px) scale(1.02);
+}
+
+.nf-m1-hint {
+  position: absolute;
+  left: 50%;
+  top: 344px;
+  transform: translateX(-50%);
+  max-width: 720px;
+  padding: 6px 16px;
+  border-radius: 10px;
+  background: rgba(255, 210, 62, 0.16);
+  border: 2px solid #ffd23e;
+  color: #fff6cf;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  z-index: 6;
+}
+
+.nf-m2-saldo-note {
+  position: absolute;
+  left: 28px;
+  top: 181px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffd23e;
+}

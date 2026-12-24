@@ -349,15 +349,19 @@ export class BabScene extends Phaser.Scene {
       return { o, i, lk: locked ? (o.alasanTerkunci ?? 'Terkunci') : '' };
     });
 
+    const lockIconHtml = (size: number) =>
+      `<svg width="${size}" height="${size}" viewBox="0 0 20 20" fill="none" style="flex:none;vertical-align:middle" aria-hidden="true"><rect x="3.5" y="9" width="13" height="8.5" rx="2.2" fill="#ffd23e" stroke="#7a2f1f" stroke-width="1.5"/><path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9" stroke="#ffd23e" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="13.2" r="1.4" fill="#7a2f1f"/></svg>`;
+
     let stage: HTMLDivElement;
 
     if (kep.modeHp) {
+      const introChat = kep.pesanPembuka ?? kep.pertanyaan ?? '';
       const optsHtml = opts
         .map(
           ({ o, i, lk }) =>
             `<button class="nf-choice-opt ${lk ? 'lock' : ''}" data-pick="${i}" ${lk ? 'aria-disabled="true"' : ''} style="font-size:13.5px;padding:10px 12px 12px;margin-bottom:9px">
               <span class="ltr" style="width:30px;height:30px;font-size:15px">${escHtml(o.label ?? String.fromCharCode(65 + i))}</span>
-              <span style="flex:1">${escHtml(o.teks)}${lk ? `<br/><span style="color:#ffd23e;font-size:11px">Terkunci: ${escHtml(lk)}</span>` : ''}</span>
+              <span style="flex:1">${escHtml(o.teks)}${lk ? `<br/><span style="display:inline-flex;align-items:center;gap:4px;color:#ffd23e;font-size:11px;margin-top:2px">${lockIconHtml(13)}<span>Terkunci: ${escHtml(lk)}</span></span>` : ''}</span>
             </button>`,
         )
         .join('');
@@ -375,8 +379,7 @@ export class BabScene extends Phaser.Scene {
               <span style="font-family:var(--nf-font-display);font-size:20px;font-weight:600">${escHtml(kep.pembicara ?? 'Mika')}</span>
             </div>
             <div style="padding:16px;flex:1;overflow-y:auto">
-              <div class="nf-chat-bubble-in">Naomiii, live streaming-nya udah mulai!</div>
-              <div class="nf-chat-bubble-in">Nonton bareng yuk, semua udah join</div>
+              <div class="nf-chat-bubble-in">${escHtml(introChat)}</div>
               <div style="font-size:13px;font-weight:700;color:#2b3cb8;margin:14px 2px 10px">Balas ${escHtml(kep.pembicara ?? 'Mika')}:</div>
               ${optsHtml}
             </div>
@@ -391,7 +394,7 @@ export class BabScene extends Phaser.Scene {
             `<button class="nf-choice-opt ${lk ? 'lock' : ''}" data-pick="${i}" ${lk ? 'aria-disabled="true"' : ''}>
               <span class="ltr">${escHtml(o.label ?? String.fromCharCode(65 + i))}</span>
               <span style="flex:1">${escHtml(o.teks)}</span>
-              ${lk ? `<span style="font-size:12px;font-weight:700;color:#ffd23e;white-space:nowrap">${escHtml(lk)}</span>` : ''}
+              ${lk ? `<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#ffd23e;white-space:nowrap">${lockIconHtml(16)}<span>${escHtml(lk)}</span></span>` : ''}
             </button>`,
         )
         .join('');

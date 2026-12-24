@@ -42,7 +42,10 @@ export class MekanikScene extends Phaser.Scene {
   private ans = new Map<string, string>();
   private selId: string | null = null;
   private startingSaldo = 300000;
+  private isSaldoReduced = false;
+  private wrongStreak = 0;
   private scored = false;
+  private activeDragCleanup: (() => void) | null = null;
 
   constructor() {
     super('MekanikScene');
@@ -56,19 +59,25 @@ export class MekanikScene extends Phaser.Scene {
     this.step = 0;
     this.ans.clear();
     this.selId = null;
+    this.wrongStreak = 0;
     this.scored = false;
 
     const state = getGameState();
     const flagKey = this.mek.saldo?.flagPengurang;
-    const isReduced = Boolean(flagKey && state?.getSnapshot().flag[flagKey]);
-    this.startingSaldo = isReduced
+    this.isSaldoReduced = Boolean(flagKey && state?.getSnapshot().flag[flagKey]);
+    this.startingSaldo = this.isSaldoReduced
       ? (this.mek.saldo?.awalJikaFlag ?? 50000)
       : (this.mek.saldo?.awal ?? 300000);
   }
 
   create(): void {
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.clearTimer());
-    this.events.once(Phaser.Scenes.Events.DESTROY, () => this.clearTimer());
+    const cleanup = () => {
+      this.clearTimer();
+      this.activeDragCleanup?.();
+      this.activeDragCleanup = null;
+    };
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
+    this.events.once(Phaser.Scenes.Events.DESTROY, cleanup);
 
     const state = getGameState();
     state?.setPosisi({ tipe: 'mekanik', id: this.mek.id }, 'mekanik_start');
@@ -111,13 +120,134 @@ export class MekanikScene extends Phaser.Scene {
     }, 1000);
   }
 
+  private bindPointerDrag(
+    sourceEl: HTMLElement,
+    targetSelector: string,
+    onDrop: (targetEl: HTMLElement) => void,
+    onDropOutside?: () => void,
+    onTap?: () => void,
+  ): void {
+    sourceEl.addEventListener('pointerdown', (downEv: PointerEvent) => {
+      if (downEv.button !== 0 && downEv.pointerType === 'mouse') return;
+      this.activeDragCleanup?.();
+
+      const startX = downEv.clientX;
+      const startY = downEv.clientY;
+      let dragging = false;
+      let ghost: HTMLElement | null = null;
+      let hoveredTarget: HTMLElement | null = null;
+
+      const clearHover = () => {
+        if (hoveredTarget) {
+          hoveredTarget.classList.remove('is-drop-hover');
+          hoveredTarget = null;
+        }
+      };
+
+      const findTarget = (x: number, y: number): HTMLElement | null => {
+        const els = document.elementsFromPoint(x, y);
+        for (const el of els) {
+          const hit = (el as HTMLElement).closest?.(targetSelector) as HTMLElement | null;
+          if (hit) return hit;
+        }
+        return null;
+      };
+
+      const onMove = (moveEv: PointerEvent) => {
+        if (moveEv.pointerId !== downEv.pointerId) return;
+        const dist = Math.hypot(moveEv.clientX - startX, moveEv.clientY - startY);
+        if (!dragging && dist >= 6) {
+          dragging = true;
+          const rect = sourceEl.getBoundingClientRect();
+          ghost = sourceEl.cloneNode(true) as HTMLElement;
+          ghost.classList.add('nf-drag-ghost');
+          ghost.style.width = `${rect.width}px`;
+          ghost.style.height = `${rect.height}px`;
+          ghost.style.left = `${moveEv.clientX}px`;
+          ghost.style.top = `${moveEv.clientY}px`;
+          ghost.style.position = 'fixed';
+          ghost.style.margin = '0';
+          document.body.appendChild(ghost);
+          sourceEl.style.opacity = '0.35';
+        }
+        if (dragging && ghost) {
+          moveEv.preventDefault();
+          ghost.style.left = `${moveEv.clientX}px`;
+          ghost.style.top = `${moveEv.clientY}px`;
+          const hit = findTarget(moveEv.clientX, moveEv.clientY);
+          if (hit !== hoveredTarget) {
+            clearHover();
+            if (hit) {
+              hit.classList.add('is-drop-hover');
+              hoveredTarget = hit;
+            }
+          }
+        }
+      };
+
+      const finish = (upEv: PointerEvent, cancelled: boolean) => {
+        if (upEv.pointerId !== downEv.pointerId) return;
+        cleanup();
+        if (dragging) {
+          const hit = cancelled ? null : findTarget(upEv.clientX, upEv.clientY);
+          if (hit) {
+            onDrop(hit);
+          } else if (!cancelled) {
+            onDropOutside?.();
+          }
+        } else if (!cancelled) {
+          onTap?.();
+        }
+      };
+
+      const onUp = (ev: PointerEvent) => finish(ev, false);
+      const onCancel = (ev: PointerEvent) => finish(ev, true);
+
+      const cleanup = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onCancel);
+        clearHover();
+        ghost?.remove();
+        ghost = null;
+        sourceEl.style.opacity = '';
+        if (this.activeDragCleanup === cleanup) {
+          this.activeDragCleanup = null;
+        }
+      };
+
+      this.activeDragCleanup = cleanup;
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onCancel);
+    });
+  }
+
+  private pickM1Category(itemId: string, expectedAnswer: string, picked: string): void {
+    this.ans.set(itemId, picked);
+    const ok = expectedAnswer === picked;
+    if (ok) {
+      this.wrongStreak = 0;
+    } else {
+      this.wrongStreak += 1;
+    }
+    audioManager.playSfx(this, ok ? 'g2_sfx_benar' : 'g2_sfx_salah', ok ? 'good' : 'bad');
+    this.step += 1;
+    this.renderM1();
+  }
+
   private renderM1(): void {
+    this.activeDragCleanup?.();
     if (this.step >= this.mek.item.length) {
       this.renderM1Hasil();
       return;
     }
     const n = this.mek.item[this.step];
     const cats = this.mek.kategori ?? [];
+    const hintText =
+      this.wrongStreak >= 2 && this.mek.hint.length > 0
+        ? this.mek.hint[Math.min(this.wrongStreak - 2, this.mek.hint.length - 1)]
+        : '';
 
     const stage = drawScreen(
       `${renderChapHtml('MEKANIK 1', this.mek.judul)}
@@ -126,7 +256,7 @@ export class MekanikScene extends Phaser.Scene {
         <img src="${FIGMA_ASSETS.m1_timer}" alt="" style="width:28px;height:28px;object-fit:contain" />
         <span id="nf-tm" style="font-size:16px;font-weight:700">${formatClock(this.timeLeft)} · Notifikasi ${this.step + 1} dari ${this.mek.item.length}</span>
       </div>
-      <div class="nf-card-light" style="position:absolute;left:430px;top:202px;width:420px;min-height:132px;padding:18px 20px;display:flex;gap:16px;align-items:center">
+      <div id="nf-m1-card" class="nf-card-light nf-draggable" style="position:absolute;left:430px;top:202px;width:420px;min-height:132px;padding:18px 20px;display:flex;gap:16px;align-items:center">
         <div style="width:74px;height:74px;border-radius:14px;background:#e4ecff;border:2.5px solid #6a78f0;display:flex;align-items:center;justify-content:center;flex:none">
           <img src="${FIGMA_ASSETS.m1_sender_group}" alt="" style="width:52px;height:52px;object-fit:contain" />
         </div>
@@ -136,6 +266,7 @@ export class MekanikScene extends Phaser.Scene {
         </div>
       </div>
       <img src="${FIGMA_ASSETS.m1_hand}" alt="" style="position:absolute;left:878px;top:234px;width:72px;height:72px;object-fit:contain;pointer-events:none" />
+      ${hintText ? `<div class="nf-m1-hint">Hint: ${escHtml(hintText)}</div>` : ''}
       ${cats
         .map(
           (c, i) =>
@@ -149,14 +280,18 @@ export class MekanikScene extends Phaser.Scene {
       this.mek.id,
     );
 
+    const cardEl = stage.querySelector<HTMLElement>('#nf-m1-card');
+    if (cardEl) {
+      this.bindPointerDrag(cardEl, '[data-m1]', (target) => {
+        const picked = target.dataset.m1 ?? '';
+        if (picked) this.pickM1Category(n.id, String(n.jawabanBenar), picked);
+      });
+    }
+
     stage.querySelectorAll<HTMLButtonElement>('[data-m1]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const picked = btn.dataset.m1 ?? '';
-        this.ans.set(n.id, picked);
-        const ok = String(n.jawabanBenar) === picked;
-        audioManager.playSfx(this, ok ? 'g2_sfx_benar' : 'g2_sfx_salah', ok ? 'good' : 'bad');
-        this.step += 1;
-        this.renderM1();
+        this.pickM1Category(n.id, String(n.jawabanBenar), picked);
       });
     });
   }
@@ -214,14 +349,19 @@ export class MekanikScene extends Phaser.Scene {
   }
 
   private renderM2(): void {
+    this.activeDragCleanup?.();
     const bal = this.computeRemainingSaldo();
     const pct = Math.max(0, Math.min(100, (bal / this.startingSaldo) * 100));
     const cats = this.mek.kategori ?? [];
+    const saldoNote =
+      this.isSaldoReduced && this.mek.saldo?.alasanPengurang
+        ? `<div class="nf-m2-saldo-note">${escHtml(this.mek.saldo.alasanPengurang)}</div>`
+        : '';
 
     const makeCard = (it: MekanikData['item'][number], inCol = false): string => {
       const iconUrl = BUDGET_ICON_MAP[it.id] ?? '';
       const selCls = this.selId === it.id ? ' is-selected' : '';
-      return `<button class="nf-card-light${selCls}" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 12px 10px" data-${inCol ? 'unplace' : 'sel'}="${escHtml(it.id)}">
+      return `<button class="nf-card-light nf-draggable${selCls}" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 12px 10px" data-${inCol ? 'unplace' : 'sel'}="${escHtml(it.id)}">
         <span class="nf-budget-icon-box"><img src="${iconUrl}" alt="" /></span>
         <span style="display:block">
           <span style="display:block;font-size:14.5px;font-weight:700;color:#1e1469;line-height:1.25">${escHtml(it.pertanyaan)}</span>
@@ -264,6 +404,7 @@ export class MekanikScene extends Phaser.Scene {
         <img src="${FIGMA_ASSETS.m2_timer}" alt="" style="width:32px;height:32px;object-fit:contain;margin-left:8px" />
         <span id="nf-tm" style="font-family:var(--nf-font-display);font-size:20px;font-weight:600;width:58px">${formatClock(this.timeLeft)}</span>
       </div>
+      ${saldoNote}
 
       <div style="position:absolute;left:28px;top:204px;width:308px;display:flex;flex-direction:column;gap:8px">
         <div style="font-size:13px;font-weight:700;letter-spacing:1px;color:#ffd23e;margin-bottom:2px">BELUM DITEMPATKAN</div>
@@ -278,21 +419,54 @@ export class MekanikScene extends Phaser.Scene {
     );
 
     stage.querySelectorAll<HTMLButtonElement>('[data-sel]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.selId = btn.dataset.sel ?? null;
-        this.renderM2();
-      });
+      const id = btn.dataset.sel ?? '';
+      this.bindPointerDrag(
+        btn,
+        '[data-m2]',
+        (target) => {
+          const colId = target.dataset.m2 ?? '';
+          if (id && colId) {
+            this.ans.set(id, colId);
+            this.selId = null;
+            audioManager.playSfx(this, 'g2_sfx_koin', 'click');
+            this.renderM2();
+          }
+        },
+        undefined,
+        () => {
+          this.selId = id || null;
+          this.renderM2();
+        },
+      );
     });
 
     stage.querySelectorAll<HTMLButtonElement>('[data-unplace]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const id = btn.dataset.unplace;
-        if (id) {
-          this.ans.delete(id);
-          this.renderM2();
-        }
-      });
+      const id = btn.dataset.unplace ?? '';
+      this.bindPointerDrag(
+        btn,
+        '[data-m2]',
+        (target) => {
+          const colId = target.dataset.m2 ?? '';
+          if (id && colId) {
+            this.ans.set(id, colId);
+            this.selId = null;
+            audioManager.playSfx(this, 'g2_sfx_koin', 'click');
+            this.renderM2();
+          }
+        },
+        () => {
+          if (id) {
+            this.ans.delete(id);
+            this.renderM2();
+          }
+        },
+        () => {
+          if (id) {
+            this.ans.delete(id);
+            this.renderM2();
+          }
+        },
+      );
     });
 
     stage.querySelectorAll<HTMLElement>('[data-m2]').forEach((btn) => {
