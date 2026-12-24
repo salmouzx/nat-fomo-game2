@@ -7,12 +7,12 @@ export const FIGMA_ASSETS = {
   bg_kelas_ulangan: '/assets/figma/bg_kelas_ulangan.jpg',
 
   // Komik & ending
-  op_01: '/assets/dummy/op_01.jpg',
-  op_02: '/assets/dummy/op_02.jpg',
-  op_03: '/assets/dummy/op_03.jpg',
-  end_1: '/assets/dummy/end_1.jpg',
-  end_2: '/assets/dummy/end_2.jpg',
-  end_3: '/assets/dummy/end_3.jpg',
+  op_01: '/assets/figma/g2_comic_op_01.jpg',
+  op_02: '/assets/figma/g2_comic_op_02.jpg',
+  op_03: '/assets/figma/g2_comic_op_03.jpg',
+  end_1: '/assets/figma/g2_end_seimbang.jpg',
+  end_2: '/assets/figma/g2_end_mulai.jpg',
+  end_3: '/assets/figma/g2_end_kewalahan.jpg',
 
   // Potret karakter (dari Figma - default senang 768x768)
   por_naomi: '/assets/figma/ed5b68d0cbcf1ad6.png',

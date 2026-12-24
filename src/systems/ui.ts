@@ -6,8 +6,6 @@ let uiRootEl: HTMLDivElement | null = null;
 let stageEl: HTMLDivElement | null = null;
 let resizeBound = false;
 
-export const DUMMY_IMG = FIGMA_ASSETS;
-
 export function escHtml(s: unknown): string {
   return String(s).replace(/[&<>"']/g, (c) => {
     switch (c) {

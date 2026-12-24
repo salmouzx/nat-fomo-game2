@@ -20,7 +20,7 @@ Naomi's Attention Training to Fight FOMO. Gim edukasi petualangan naratif 2D ber
 - `src/scenes/`: `BootScene`, `MainMenuScene`, `ComicIntroScene`, `BabScene`, `MekanikScene`, `EndingScene`.
 - `src/systems/`: `loader.ts`, `state.ts`, `validator.ts`, `flow.ts`, `storage.ts`, `audio.ts`, `ui.ts`, `qaDebug.ts`, `qaHelpers.ts`.
 - `src/types/`: definisi tipe TypeScript.
-- `public/assets/`: aset gambar (termasuk `public/assets/dummy/` untuk preview saat ini) dan audio MP3 dari LD.
+- `public/assets/`: aset gambar Figma (`public/assets/figma/`) dan audio MP3 dari LD.
 - `tools/validate.ts`: validator data CLI.
 - `sprite-tool.html`: alat perakit sprite sheet Phaser 3.
 
