@@ -7,14 +7,11 @@ import {
   computeActualDelta,
   drawScreen,
   escHtml,
-  getUiStage,
   hasSyaratCondition,
-  openPauseOverlay,
   renderBgImg,
   renderChapHtml,
   renderChipsHtml,
   renderHudHtml,
-  renderPauseBtnHtml,
 } from '../systems/ui.ts';
 import type {
   BabData,
@@ -83,10 +80,6 @@ export class BabScene extends Phaser.Scene {
   private seen = new Set<string>();
   private lastDelta: Record<string, number> = {};
   private mode: 'explore' | 'obj' | 'kep' | 'akibat' = 'explore';
-  private paused = false;
-  private closePauseOverlay: (() => void) | null = null;
-  private entryIndikator: Record<string, number> = {};
-  private entryFlag: Record<string, boolean> = {};
   private naomiX = 960;
   private naomiY = 580;
   private naomiFacing = 1;
@@ -107,11 +100,6 @@ export class BabScene extends Phaser.Scene {
     this.seen = new Set<string>();
     this.lastDelta = {};
     this.mode = 'explore';
-    this.paused = false;
-    this.closePauseOverlay = null;
-    const snap = getGameState()?.getSnapshot();
-    this.entryIndikator = snap ? { ...snap.indikator } : {};
-    this.entryFlag = snap ? { ...snap.flag } : {};
     const start = NAOMI_START_BY_TEMA[this.bab.tema ?? 'kamar'] ?? NAOMI_START_BY_TEMA.kamar;
     this.naomiX = start.x;
     this.naomiY = start.y;
@@ -135,12 +123,6 @@ export class BabScene extends Phaser.Scene {
     );
 
     this.keyDownFn = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        this.togglePause();
-        return;
-      }
-      if (this.paused) return;
       const k = e.key.toLowerCase();
       if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
         this.keysDown.add(k);
@@ -158,9 +140,6 @@ export class BabScene extends Phaser.Scene {
       this.keyDownFn = null;
       this.keyUpFn = null;
       this.keysDown.clear();
-      this.closePauseOverlay?.();
-      this.closePauseOverlay = null;
-      this.paused = false;
     };
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
     this.events.once(Phaser.Scenes.Events.DESTROY, cleanup);
@@ -168,60 +147,8 @@ export class BabScene extends Phaser.Scene {
     this.renderBab();
   }
 
-  private bindPause(stage: HTMLDivElement): void {
-    stage.querySelector('[data-act="pause"]')?.addEventListener('click', () => {
-      audioManager.playSfx(this, 'g2_sfx_klik', 'click');
-      this.togglePause();
-    });
-  }
-
-  private togglePause(): void {
-    if (this.paused) {
-      this.closePauseOverlay?.();
-      this.closePauseOverlay = null;
-      this.paused = false;
-      return;
-    }
-    this.paused = true;
-    this.touchDir = { x: 0, y: 0 };
-    this.keysDown.clear();
-    const babTitle = this.bab.judul ?? this.bab.lokasi ?? this.bab.id;
-    const label = this.bab.nomor ? `Bab ${this.bab.nomor}: ${babTitle}` : babTitle;
-    this.closePauseOverlay = openPauseOverlay(getUiStage(), label, {
-      onClick: () => audioManager.playSfx(this, 'g2_sfx_klik', 'click'),
-      onResume: () => {
-        this.closePauseOverlay = null;
-        this.paused = false;
-      },
-      onRestart: () => {
-        this.closePauseOverlay = null;
-        this.paused = false;
-        const state = getGameState();
-        if (state) {
-          for (const [k, v] of Object.entries(this.entryIndikator)) {
-            state.setIndikator(k, v, 'bab_restart');
-          }
-          for (const k of Object.keys(state.getSnapshot().flag)) {
-            if (!(k in this.entryFlag)) state.hapusFlag(k, 'bab_restart');
-          }
-          for (const [k, v] of Object.entries(this.entryFlag)) {
-            state.setFlag(k, Boolean(v), 'bab_restart');
-          }
-          persistCurrentState();
-        }
-        goToTarget(this, this.bab.id);
-      },
-      onMenu: () => {
-        this.closePauseOverlay = null;
-        this.paused = false;
-        persistCurrentState();
-        goToTarget(this, 'menu');
-      },
-    });
-  }
-
   update(_time: number, delta: number): void {
-    if (this.mode !== 'explore' || this.paused) return;
+    if (this.mode !== 'explore') return;
     let dx = this.touchDir.x;
     let dy = this.touchDir.y;
     if (this.keysDown.has('a') || this.keysDown.has('arrowleft')) dx -= 1;
@@ -305,7 +232,6 @@ export class BabScene extends Phaser.Scene {
       <img id="nf-naomi-sprite" class="nf-char-sprite" src="${naomiSrc}" alt="Naomi" style="left:${this.naomiX - cfg.size / 2}px;top:${this.naomiY - cfg.size}px;width:${cfg.size}px;height:${cfg.size}px;transform:scaleX(${this.naomiFacing})" />
       ${hotspotsHtml}
       ${renderChapHtml(this.bab.waktu ?? '', this.bab.lokasi ?? '')}
-      ${renderPauseBtnHtml()}
       ${renderHudHtml(this.gameData, this.lastDelta)}
       <div class="nf-dpad-img-wrap">
         <img src="${FIGMA_ASSETS.dpad}" alt="D-pad" style="width:100%;height:100%;object-fit:contain;pointer-events:none" />
@@ -351,7 +277,6 @@ export class BabScene extends Phaser.Scene {
       audioManager.playSfx(this, 'g2_sfx_klik', 'click');
       this.renderKep();
     });
-    this.bindPause(stage);
   }
 
   private inspectObject(obj: ObjekBab): void {
@@ -389,7 +314,6 @@ export class BabScene extends Phaser.Scene {
     const stage = drawScreen(
       `${renderBgImg(this.bgSrc())}
       ${renderChapHtml(this.bab.waktu ?? '', this.bab.lokasi ?? '')}
-      ${renderPauseBtnHtml()}
       ${renderHudHtml(this.gameData, delta)}
       <div class="nf-dim"></div>
       <div class="nf-panel-gold" style="left:210px;top:172px;width:860px;height:336px;padding:28px 34px;display:flex;gap:30px;align-items:center">
@@ -409,7 +333,6 @@ export class BabScene extends Phaser.Scene {
       audioManager.playSfx(this, 'g2_sfx_klik', 'click');
       this.renderBab();
     });
-    this.bindPause(stage);
   }
 
   private renderKep(): void {
@@ -442,7 +365,6 @@ export class BabScene extends Phaser.Scene {
       stage = drawScreen(
         `${renderBgImg(this.bgSrc())}
         ${renderChapHtml(this.bab.waktu ?? '', this.bab.lokasi ?? '')}
-        ${renderPauseBtnHtml()}
         ${renderHudHtml(this.gameData)}
         <div class="nf-dim"></div>
         <div class="nf-phone-shell">
@@ -477,7 +399,6 @@ export class BabScene extends Phaser.Scene {
       stage = drawScreen(
         `${renderBgImg(this.bgSrc())}
         ${renderChapHtml(this.bab.waktu ?? '', this.bab.lokasi ?? '')}
-        ${renderPauseBtnHtml()}
         ${renderHudHtml(this.gameData)}
         <div class="nf-dim"></div>
         <div class="nf-portrait-frame" style="left:66px;top:210px;width:258px;height:356px">
@@ -501,7 +422,6 @@ export class BabScene extends Phaser.Scene {
         this.renderAkibat(picked.o);
       });
     });
-    this.bindPause(stage);
   }
 
   private renderAkibat(pil: PilihanKeputusan): void {
@@ -525,7 +445,6 @@ export class BabScene extends Phaser.Scene {
     const stage = drawScreen(
       `${renderBgImg(this.bgSrc())}
       ${renderChapHtml(this.bab.waktu ?? '', this.bab.lokasi ?? '')}
-      ${renderPauseBtnHtml()}
       ${renderHudHtml(this.gameData, delta)}
       <div class="nf-dim"></div>
       <div class="nf-portrait-frame" style="left:68px;top:200px;width:262px;height:336px">
@@ -552,6 +471,5 @@ export class BabScene extends Phaser.Scene {
         pil.lanjutKe ?? this.bab.keputusan.lanjutKe ?? this.bab.lanjutKe ?? 'ending';
       goToTarget(this, next);
     });
-    this.bindPause(stage);
   }
 }

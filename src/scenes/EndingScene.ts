@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { audioManager } from '../systems/audio.ts';
 import { FIGMA_ASSETS, INDICATOR_ICON_MAP } from '../systems/figmaAssets.ts';
-import { goToTarget, stopOtherScenes } from '../systems/flow.ts';
+import { goToTarget } from '../systems/flow.ts';
 import { getGameState } from '../systems/state.ts';
 import { clearProgress, unlockEnding } from '../systems/storage.ts';
 import { drawScreen, escHtml } from '../systems/ui.ts';
@@ -11,7 +11,6 @@ interface EndingSceneInitData {
   targetId?: string;
   fromQa?: boolean;
   data?: EndingConfig;
-  previewOnly?: boolean;
 }
 
 const END_IMG: Record<string, string> = {
@@ -24,7 +23,6 @@ export class EndingScene extends Phaser.Scene {
   private ending!: EndingConfig;
   private debrief: DebriefConfig | null = null;
   private gameData!: GameData;
-  private previewOnly = false;
 
   constructor() {
     super('EndingScene');
@@ -32,7 +30,6 @@ export class EndingScene extends Phaser.Scene {
 
   init(initData?: EndingSceneInitData): void {
     this.gameData = this.cache.json.get('game') as GameData;
-    this.previewOnly = Boolean(initData?.previewOnly);
     const state = getGameState();
 
     if (initData?.data) {
@@ -52,11 +49,9 @@ export class EndingScene extends Phaser.Scene {
   }
 
   create(): void {
-    if (!this.previewOnly) {
-      getGameState()?.setPosisi({ tipe: 'ending', id: this.ending.id }, 'ending_reached');
-      unlockEnding(this.ending.id);
-      clearProgress();
-    }
+    getGameState()?.setPosisi({ tipe: 'ending', id: this.ending.id }, 'ending_reached');
+    unlockEnding(this.ending.id);
+    clearProgress();
     audioManager.playBgm(this, 'g2_bgm_menu');
     this.renderEnding();
   }
@@ -81,10 +76,6 @@ export class EndingScene extends Phaser.Scene {
       })
       .join('');
 
-    const actionBtns = this.previewOnly
-      ? `<button class="nf-btn-blue" style="width:196px;height:54px" data-act="gallery">Kembali ke Galeri</button>`
-      : `<button class="nf-btn-teal" style="width:196px;height:54px" data-act="debrief">Lihat refleksi</button>`;
-
     const endingNum = this.ending.id.replace('end_', '');
     const stage = drawScreen(
       `<div class="nf-portrait-frame" style="left:40px;top:172px;width:650px;height:380px;background:#1e1469;padding:6px">
@@ -95,16 +86,11 @@ export class EndingScene extends Phaser.Scene {
         <div style="font-family:var(--nf-font-display);font-size:32px;font-weight:700;line-height:1.15;margin:6px 0 14px">${escHtml(this.ending.judul)}</div>
         <div style="font-size:16px;line-height:1.55;color:#eef2ff;margin-bottom:26px">${escHtml(this.ending.teks ?? '')}</div>
         <div>${barsHtml}</div>
-        <div style="margin-top:auto;text-align:right">${actionBtns}</div>
+        <div style="margin-top:auto;text-align:right"><button class="nf-btn-teal" style="width:206px;height:54px" data-act="debrief">Lihat refleksi</button></div>
       </div>`,
       this.ending.id,
     );
 
-    stage.querySelector('[data-act="gallery"]')?.addEventListener('click', () => {
-      audioManager.playSfx(this, 'g2_sfx_klik', 'click');
-      stopOtherScenes(this.game, 'MainMenuScene');
-      this.scene.start('MainMenuScene', { openGallery: true });
-    });
     stage.querySelector('[data-act="debrief"]')?.addEventListener('click', () => {
       audioManager.playSfx(this, 'g2_sfx_klik', 'click');
       this.renderDebrief();
@@ -160,7 +146,6 @@ export class EndingScene extends Phaser.Scene {
       <div style="position:absolute;left:56px;right:56px;top:234px;display:flex;gap:18px">${colsHtml}</div>
       <div style="position:absolute;left:0;right:0;bottom:34px;display:flex;gap:16px;justify-content:center">
         <button class="nf-btn-teal" style="width:196px;height:54px" data-act="restart">Main lagi</button>
-        <button class="nf-btn-blue" style="width:196px;height:54px" data-act="gallery">Galeri Ending</button>
         <button class="nf-btn-blue" style="width:216px;height:54px" data-act="home">Kembali ke menu</button>
       </div>`,
       this.debrief?.id ?? 'debrief',
@@ -171,11 +156,6 @@ export class EndingScene extends Phaser.Scene {
       clearProgress();
       getGameState()?.reset('main_lagi');
       goToTarget(this, 'pembuka');
-    });
-    stage.querySelector('[data-act="gallery"]')?.addEventListener('click', () => {
-      audioManager.playSfx(this, 'g2_sfx_klik', 'click');
-      stopOtherScenes(this.game, 'MainMenuScene');
-      this.scene.start('MainMenuScene', { openGallery: true });
     });
     stage.querySelector('[data-act="home"]')?.addEventListener('click', () => {
       audioManager.playSfx(this, 'g2_sfx_klik', 'click');
