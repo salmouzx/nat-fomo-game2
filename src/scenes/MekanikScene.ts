@@ -9,9 +9,12 @@ import {
   escHtml,
   formatClock,
   formatRupiah,
+  getUiStage,
+  openPauseOverlay,
   renderChapHtml,
   renderChipsHtml,
   renderHudHtml,
+  renderPauseBtnHtml,
 } from '../systems/ui.ts';
 import type { EfekPerubahan, GameData, MekanikData } from '../types/index.ts';
 
@@ -43,6 +46,11 @@ export class MekanikScene extends Phaser.Scene {
   private selId: string | null = null;
   private startingSaldo = 300000;
   private scored = false;
+  private paused = false;
+  private closePauseOverlay: (() => void) | null = null;
+  private keyDownFn: ((e: KeyboardEvent) => void) | null = null;
+  private entryIndikator: Record<string, number> = {};
+  private entryFlag: Record<string, boolean> = {};
 
   constructor() {
     super('MekanikScene');
@@ -57,8 +65,13 @@ export class MekanikScene extends Phaser.Scene {
     this.ans.clear();
     this.selId = null;
     this.scored = false;
+    this.paused = false;
+    this.closePauseOverlay = null;
 
     const state = getGameState();
+    const snap = state?.getSnapshot();
+    this.entryIndikator = snap ? { ...snap.indikator } : {};
+    this.entryFlag = snap ? { ...snap.flag } : {};
     const flagKey = this.mek.saldo?.flagPengurang;
     const isReduced = Boolean(flagKey && state?.getSnapshot().flag[flagKey]);
     this.startingSaldo = isReduced
@@ -67,8 +80,26 @@ export class MekanikScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.clearTimer());
-    this.events.once(Phaser.Scenes.Events.DESTROY, () => this.clearTimer());
+    this.keyDownFn = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        this.togglePause();
+      }
+    };
+    window.addEventListener('keydown', this.keyDownFn);
+
+    const cleanup = () => {
+      this.clearTimer();
+      if (this.keyDownFn) {
+        window.removeEventListener('keydown', this.keyDownFn);
+        this.keyDownFn = null;
+      }
+      this.closePauseOverlay?.();
+      this.closePauseOverlay = null;
+      this.paused = false;
+    };
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
+    this.events.once(Phaser.Scenes.Events.DESTROY, cleanup);
 
     const state = getGameState();
     state?.setPosisi({ tipe: 'mekanik', id: this.mek.id }, 'mekanik_start');
@@ -80,6 +111,58 @@ export class MekanikScene extends Phaser.Scene {
       this.renderM1();
     }
     this.startTick();
+  }
+
+  private bindPause(stage: HTMLDivElement): void {
+    stage.querySelector('[data-act="pause"]')?.addEventListener('click', () => {
+      audioManager.playSfx(this, 'g2_sfx_klik', 'click');
+      this.togglePause();
+    });
+  }
+
+  private togglePause(): void {
+    if (this.paused) {
+      this.closePauseOverlay?.();
+      this.closePauseOverlay = null;
+      this.paused = false;
+      if (!this.scored && this.timeLeft > 0) this.startTick();
+      return;
+    }
+    this.paused = true;
+    this.clearTimer();
+    const label = `${this.mek.id === 'm1' ? 'Mekanik 1' : 'Mekanik 2'}: ${this.mek.judul}`;
+    this.closePauseOverlay = openPauseOverlay(getUiStage(), label, {
+      onClick: () => audioManager.playSfx(this, 'g2_sfx_klik', 'click'),
+      onResume: () => {
+        this.closePauseOverlay = null;
+        this.paused = false;
+        if (!this.scored && this.timeLeft > 0) this.startTick();
+      },
+      onRestart: () => {
+        this.closePauseOverlay = null;
+        this.paused = false;
+        const state = getGameState();
+        if (state) {
+          for (const [k, v] of Object.entries(this.entryIndikator)) {
+            state.setIndikator(k, v, 'mekanik_restart');
+          }
+          for (const k of Object.keys(state.getSnapshot().flag)) {
+            if (!(k in this.entryFlag)) state.hapusFlag(k, 'mekanik_restart');
+          }
+          for (const [k, v] of Object.entries(this.entryFlag)) {
+            state.setFlag(k, Boolean(v), 'mekanik_restart');
+          }
+          persistCurrentState();
+        }
+        goToTarget(this, this.mek.id);
+      },
+      onMenu: () => {
+        this.closePauseOverlay = null;
+        this.paused = false;
+        persistCurrentState();
+        goToTarget(this, 'menu');
+      },
+    });
   }
 
   private clearTimer(): void {
@@ -121,6 +204,7 @@ export class MekanikScene extends Phaser.Scene {
 
     const stage = drawScreen(
       `${renderChapHtml('MEKANIK 1', this.mek.judul)}
+      ${renderPauseBtnHtml()}
       ${renderHudHtml(this.gameData)}
       <div class="nf-panel-dark" style="left:470px;top:116px;width:340px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 16px">
         <img src="${FIGMA_ASSETS.m1_timer}" alt="" style="width:28px;height:28px;object-fit:contain" />
@@ -159,6 +243,7 @@ export class MekanikScene extends Phaser.Scene {
         this.renderM1();
       });
     });
+    this.bindPause(stage);
   }
 
   private renderM1Hasil(): void {
@@ -252,6 +337,7 @@ export class MekanikScene extends Phaser.Scene {
 
     const stage = drawScreen(
       `${renderChapHtml('MEKANIK 2', this.mek.judul)}
+      ${renderPauseBtnHtml()}
       ${renderHudHtml(this.gameData)}
       <div class="nf-panel-dark" style="left:24px;top:114px;width:1232px;height:64px;padding:0 22px;display:flex;align-items:center;gap:16px">
         <img src="${FIGMA_ASSETS.m2_wallet}" alt="" style="width:40px;height:40px;object-fit:contain" />
@@ -309,6 +395,7 @@ export class MekanikScene extends Phaser.Scene {
       audioManager.playSfx(this, 'g2_sfx_simpan', 'save');
       this.renderM2Hasil();
     });
+    this.bindPause(stage);
   }
 
   private renderM2Hasil(): void {
@@ -384,6 +471,7 @@ export class MekanikScene extends Phaser.Scene {
 
     const stage = drawScreen(
       `${renderChapHtml(kick, title)}
+      ${renderPauseBtnHtml()}
       ${renderHudHtml(this.gameData, delta)}
       <div class="nf-panel-light-gold" style="left:150px;top:114px;width:980px;height:560px;padding:24px 36px 20px;display:flex;flex-direction:column">
         <div style="position:absolute;left:50%;top:-24px;transform:translateX(-50%);width:240px;height:50px;background:linear-gradient(180deg,#ffc93d 0%,#f59e0b 100%);border:3px solid #9a3412;border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #7c2d12">
@@ -406,5 +494,6 @@ export class MekanikScene extends Phaser.Scene {
       audioManager.playSfx(this, 'g2_sfx_klik', 'click');
       goToTarget(this, this.mek.lanjutKe ?? 'ending');
     });
+    this.bindPause(stage);
   }
 }

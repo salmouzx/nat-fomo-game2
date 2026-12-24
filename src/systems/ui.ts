@@ -1,4 +1,5 @@
 import type { EfekPerubahan, GameData, SyaratKondisi } from '../types/index.ts';
+import { audioManager } from './audio.ts';
 import { FIGMA_ASSETS, INDICATOR_ICON_MAP } from './figmaAssets.ts';
 import { getGameState } from './state.ts';
 
@@ -144,4 +145,100 @@ export function computeActualDelta(
     if (diff !== 0) delta[k] = diff;
   }
   return delta;
+}
+
+export function renderPauseBtnHtml(): string {
+  return `<button class="nf-pause-btn" data-act="pause" aria-label="Jeda permainan" title="Jeda (Esc)">
+    <svg width="20" height="22" viewBox="0 0 20 22" fill="none" aria-hidden="true">
+      <rect x="2" y="2" width="6" height="18" rx="2.5" fill="#ffffff"/>
+      <rect x="12" y="2" width="6" height="18" rx="2.5" fill="#ffffff"/>
+    </svg>
+  </button>`;
+}
+
+export interface PauseOverlayCallbacks {
+  onResume: () => void;
+  onRestart: () => void;
+  onMenu: () => void;
+  onClick?: () => void;
+}
+
+export function openPauseOverlay(
+  stage: HTMLDivElement,
+  contextLabel: string,
+  callbacks: PauseOverlayCallbacks,
+): () => void {
+  const existing = stage.querySelector('#nf-pause-overlay');
+  if (existing) existing.remove();
+
+  const wrap = document.createElement('div');
+  wrap.id = 'nf-pause-overlay';
+  wrap.className = 'nf-pause-overlay';
+
+  const current = audioManager.getSettings();
+  wrap.innerHTML = `<div class="nf-dim"></div>
+    <div class="nf-panel-gold" style="left:360px;top:156px;width:560px;padding:38px 36px 28px;z-index:2">
+      <div class="nf-ribbon-purple">Jeda</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div style="font-family:var(--nf-font-display);font-size:22px;font-weight:600;color:#fff">${escHtml(contextLabel)}</div>
+        <div style="font-size:12px;font-weight:700;color:#ffd23e;letter-spacing:0.6px">PROGRES TERSIMPAN</div>
+      </div>
+      <div style="background:rgba(20,12,76,0.38);border:2px solid rgba(122,107,245,0.45);border-radius:14px;padding:14px 16px;margin-bottom:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:15px;font-weight:600">
+          <span>Suara gim (BGM &amp; SFX)</span>
+          <button class="nf-btn-blue" style="height:38px;font-size:14px;padding:0 18px" data-pause="mute">${current.muted ? 'Mati' : 'Aktif'}</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:13px;color:#dbe4ff">
+          <span style="flex:none">Volume</span>
+          <input type="range" min="0" max="100" value="${Math.round(current.volume * 100)}" id="nf-pause-vol" class="nf-range" />
+          <b id="nf-pause-vol-lbl" style="width:40px;text-align:right;color:#ffd23e">${Math.round(current.volume * 100)}%</b>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button class="nf-btn-teal" style="width:100%;height:50px" data-pause="resume">Lanjutkan</button>
+        <div style="display:flex;gap:12px">
+          <button class="nf-btn-blue" style="flex:1;height:48px;font-size:16px" data-pause="restart">Ulang bagian ini</button>
+          <button class="nf-btn-blue" style="flex:1;height:48px;font-size:16px" data-pause="menu">Kembali ke menu</button>
+        </div>
+      </div>
+    </div>`;
+
+  stage.appendChild(wrap);
+
+  const close = () => {
+    wrap.remove();
+  };
+
+  wrap.querySelector('[data-pause="mute"]')?.addEventListener('click', (e) => {
+    const next = !audioManager.getSettings().muted;
+    audioManager.setMuted(next);
+    (e.currentTarget as HTMLButtonElement).textContent = next ? 'Mati' : 'Aktif';
+  });
+
+  const rng = wrap.querySelector<HTMLInputElement>('#nf-pause-vol');
+  const lbl = wrap.querySelector<HTMLElement>('#nf-pause-vol-lbl');
+  rng?.addEventListener('input', () => {
+    audioManager.setVolume(Number(rng.value) / 100);
+    if (lbl) lbl.textContent = `${rng.value}%`;
+  });
+
+  wrap.querySelector('[data-pause="resume"]')?.addEventListener('click', () => {
+    callbacks.onClick?.();
+    close();
+    callbacks.onResume();
+  });
+
+  wrap.querySelector('[data-pause="restart"]')?.addEventListener('click', () => {
+    callbacks.onClick?.();
+    close();
+    callbacks.onRestart();
+  });
+
+  wrap.querySelector('[data-pause="menu"]')?.addEventListener('click', () => {
+    callbacks.onClick?.();
+    close();
+    callbacks.onMenu();
+  });
+
+  return close;
 }

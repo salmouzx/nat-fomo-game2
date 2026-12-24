@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { getGameState } from './state.ts';
-import { saveProgress } from './storage.ts';
+import { saveProgress, type SavedProgress } from './storage.ts';
 import type { BabData, GameData, MekanikData } from '../types/index.ts';
 
 const ALL_SCENE_KEYS = [
@@ -48,6 +48,43 @@ export function persistCurrentState(): void {
     flag: snap.flag,
     posisi: snap.posisi,
   });
+}
+
+export function getSavedTargetLabel(
+  scene: Phaser.Scene,
+  saved: SavedProgress,
+): string | null {
+  const babList = getAllBab(scene);
+  const bab = babList.find((b) => b.id === saved.posisi.id);
+  if (bab) {
+    return bab.nomor ? `Bab ${bab.nomor}` : (bab.judul ?? bab.lokasi ?? bab.id);
+  }
+  const mekList = getAllMekanik(scene);
+  const mek = mekList.find((m) => m.id === saved.posisi.id);
+  if (mek) {
+    return mek.id === 'm1' ? 'Mekanik 1' : mek.id === 'm2' ? 'Mekanik 2' : mek.judul;
+  }
+  return null;
+}
+
+export function resumeSavedProgress(
+  scene: Phaser.Scene,
+  saved: SavedProgress,
+): boolean {
+  const label = getSavedTargetLabel(scene, saved);
+  if (!label) return false;
+  const state = getGameState();
+  if (!state) return false;
+
+  state.reset('resume');
+  for (const [id, val] of Object.entries(saved.indikator)) {
+    state.setIndikator(id, val, 'resume');
+  }
+  for (const [id, val] of Object.entries(saved.flag)) {
+    state.setFlag(id, Boolean(val), 'resume');
+  }
+  goToTarget(scene, saved.posisi.id);
+  return true;
 }
 
 export function goToTarget(scene: Phaser.Scene, targetId: string): void {
