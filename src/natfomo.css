@@ -160,18 +160,75 @@ body,
 }
 
 /* Panel putih biru (Debrief & kartu notifikasi) */
-.nf-card-light {
+.nf-card-light,
+#nf-stage button.nf-card-light {
   background: linear-gradient(180deg, #ffffff 0%, #e4ecff 100%);
   color: var(--nf-ink);
   border: 3px solid #6a78f0;
-  border-radius: 16px;
+  border-radius: 14px;
   box-shadow:
     inset 0 2px 0 #ffffff,
-    0 5px 0 #3f45bf,
-    0 12px 24px rgba(10, 6, 40, 0.25);
+    0 4px 0 #3f45bf,
+    0 10px 20px rgba(10, 6, 40, 0.22);
+  transition: transform 0.1s ease, filter 0.1s ease;
+}
+
+#nf-stage button.nf-card-light:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.02);
+}
+
+#nf-stage button.nf-card-light.is-selected {
+  outline: 4px solid #ffd23e;
+  outline-offset: 1px;
+  transform: translateY(-2px);
+}
+
+.nf-budget-icon-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #f3f6ff 0%, #dce6ff 100%);
+  border: 2px solid #8ea0f8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.nf-budget-icon-box img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+/* Mekanik 2 Kolom gloss dot */
+.nf-col-gloss {
+  position: absolute;
+  left: 10px;
+  top: 7px;
+  width: 14px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.65);
+  transform: rotate(-28deg);
+  pointer-events: none;
 }
 
 /* Tombol 3D glossy Opsi D */
+/* Komik panel narasi button override */
+#nf-stage button.nf-panel-dark {
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.06) 1.5px, transparent 1.5px) 0 0 / 26px 26px,
+    linear-gradient(180deg, var(--nf-panel-top) 0%, var(--nf-panel-bot) 100%);
+  border: 3px solid var(--nf-panel-edge);
+  border-radius: 18px;
+  box-shadow:
+    inset 0 2px 0 var(--nf-panel-rim),
+    0 5px 0 var(--nf-panel-base),
+    0 16px 36px rgba(10, 6, 40, 0.42);
+}
+
 #nf-stage .nf-btn-teal {
   display: inline-flex;
   align-items: center;

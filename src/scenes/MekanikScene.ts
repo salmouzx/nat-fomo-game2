@@ -27,10 +27,10 @@ const TRAY_IMG_BY_ID: Record<string, string> = {
   abaikan: FIGMA_ASSETS.m1_tray_abaikan,
 };
 
-const COL_STYLE_BY_ID: Record<string, { bg: string; edge: string; base: string }> = {
-  butuh: { bg: 'linear-gradient(180deg,#4deebb 0%,#12c596 100%)', edge: '#0b8b82', base: '#07636e' },
-  ingin: { bg: 'linear-gradient(180deg,#ff6b81 0%,#e11d48 100%)', edge: '#be123c', base: '#881337' },
-  tabung: { bg: 'linear-gradient(180deg,#7b6ef6 0%,#4e3ec7 100%)', edge: '#2b1e8c', base: '#1b1263' },
+const COL_STYLE_BY_ID: Record<string, { bg: string; edge: string; base: string; titleColor: string }> = {
+  butuh: { bg: 'linear-gradient(180deg,#4deebb 0%,#12c596 100%)', edge: '#0b8b82', base: '#07636e', titleColor: '#063b3e' },
+  ingin: { bg: 'linear-gradient(180deg,#ff6b81 0%,#e11d48 100%)', edge: '#be123c', base: '#881337', titleColor: '#ffffff' },
+  tabung: { bg: 'linear-gradient(180deg,#7b6ef6 0%,#4e3ec7 100%)', edge: '#2b1e8c', base: '#1b1263', titleColor: '#ffffff' },
 };
 
 export class MekanikScene extends Phaser.Scene {
@@ -220,12 +220,13 @@ export class MekanikScene extends Phaser.Scene {
 
     const makeCard = (it: MekanikData['item'][number], inCol = false): string => {
       const iconUrl = BUDGET_ICON_MAP[it.id] ?? '';
-      return `<button class="nf-card-light" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;outline:${this.selId === it.id ? '4px solid #ffd23e' : 'none'}" data-${inCol ? 'unplace' : 'sel'}="${escHtml(it.id)}">
-        <img src="${iconUrl}" alt="" style="width:42px;height:42px;object-fit:contain;flex:none" />
-        <div>
-          <div style="font-size:14px;font-weight:700;color:#1e1469;line-height:1.2">${escHtml(it.pertanyaan)}</div>
-          <div style="font-size:14px;font-weight:800;color:#3a62e0;margin-top:3px">${formatRupiah(it.harga ?? 0)}</div>
-        </div>
+      const selCls = this.selId === it.id ? ' is-selected' : '';
+      return `<button class="nf-card-light${selCls}" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 12px 10px" data-${inCol ? 'unplace' : 'sel'}="${escHtml(it.id)}">
+        <span class="nf-budget-icon-box"><img src="${iconUrl}" alt="" /></span>
+        <span style="display:block">
+          <span style="display:block;font-size:14.5px;font-weight:700;color:#1e1469;line-height:1.25">${escHtml(it.pertanyaan)}</span>
+          <span style="display:block;font-size:14px;font-weight:700;color:#2b5ae0;margin-top:2px">${formatRupiah(it.harga ?? 0)}</span>
+        </span>
       </button>`;
     };
 
@@ -241,10 +242,11 @@ export class MekanikScene extends Phaser.Scene {
           .filter((it) => this.ans.get(it.id) === c.id)
           .map((it) => makeCard(it, true))
           .join('');
-        return `<button class="nf-budget-col" style="left:${362 + j * 300}px;background:${st.bg};border:3px solid ${st.edge};box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 6px 0 ${st.base}" data-m2="${escHtml(c.id)}">
-          <div style="font-family:var(--nf-font-display);font-size:21px;font-weight:700;text-align:center;color:#fff;padding-top:2px">${escHtml(c.label)}</div>
-          <div class="nf-budget-col-inner">${itemsHtml}</div>
-        </button>`;
+        return `<div role="button" tabindex="0" class="nf-budget-col" style="left:${362 + j * 300}px;cursor:pointer;background:${st.bg};border:3px solid ${st.edge};box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 6px 0 ${st.base}" data-m2="${escHtml(c.id)}">
+          <span class="nf-col-gloss"></span>
+          <span style="display:block;font-family:var(--nf-font-display);font-size:21px;font-weight:700;text-align:center;color:${st.titleColor};padding-top:2px">${escHtml(c.label)}</span>
+          <span class="nf-budget-col-inner">${itemsHtml}</span>
+        </div>`;
       })
       .join('');
 
@@ -263,10 +265,10 @@ export class MekanikScene extends Phaser.Scene {
         <span id="nf-tm" style="font-family:var(--nf-font-display);font-size:20px;font-weight:600;width:58px">${formatClock(this.timeLeft)}</span>
       </div>
 
-      <div style="position:absolute;left:28px;top:204px;width:308px;display:flex;flex-direction:column;gap:10px">
-        <div style="font-size:13px;font-weight:700;letter-spacing:1px;color:#ffd23e">BELUM DITEMPATKAN</div>
+      <div style="position:absolute;left:28px;top:204px;width:308px;display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:13px;font-weight:700;letter-spacing:1px;color:#ffd23e;margin-bottom:2px">BELUM DITEMPATKAN</div>
         ${pool || '<div style="opacity:.8;font-size:14px">Semua item sudah ditempatkan</div>'}
-        <div style="text-align:center;margin-top:8px"><img src="${FIGMA_ASSETS.m1_hand}" alt="" style="width:58px;height:58px;object-fit:contain" /></div>
+        <div style="text-align:center;margin-top:6px"><img src="${FIGMA_ASSETS.m1_hand}" alt="" style="width:52px;height:52px;object-fit:contain" /></div>
       </div>
 
       ${colsHtml}
@@ -293,7 +295,7 @@ export class MekanikScene extends Phaser.Scene {
       });
     });
 
-    stage.querySelectorAll<HTMLButtonElement>('[data-m2]').forEach((btn) => {
+    stage.querySelectorAll<HTMLElement>('[data-m2]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (!this.selId) return;
         this.ans.set(this.selId, btn.dataset.m2 ?? '');

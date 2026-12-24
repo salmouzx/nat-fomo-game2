@@ -66,7 +66,7 @@
   "item": [
     {
       "id": "m2_item_1",
-      "pertanyaan": "Ongkos ke sekolah sampai akhir bulan",
+      "pertanyaan": "Ongkos ke sekolah",
       "harga": 50000,
       "opsi": ["butuh", "ingin", "tabung"],
       "jawabanBenar": "butuh",
@@ -82,7 +82,7 @@
     },
     {
       "id": "m2_item_3",
-      "pertanyaan": "Tas edisi terbatas yang viral",
+      "pertanyaan": "Tas edisi terbatas",
       "harga": 250000,
       "opsi": ["butuh", "ingin", "tabung"],
       "jawabanBenar": "ingin",
@@ -90,7 +90,7 @@
     },
     {
       "id": "m2_item_4",
-      "pertanyaan": "Minuman di kafe viral",
+      "pertanyaan": "Minuman kafe viral",
       "harga": 60000,
       "opsi": ["butuh", "ingin", "tabung"],
       "jawabanBenar": "ingin",
