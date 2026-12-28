@@ -91,7 +91,7 @@
           "social": { "min": 3, "max": 5 }
         }
       },
-      "debriefId": "debrief_nat_fomo"
+      "debriefId": "debrief_end_1"
     },
     {
       "id": "end_2",
@@ -104,7 +104,7 @@
           "min": 3
         }
       },
-      "debriefId": "debrief_nat_fomo"
+      "debriefId": "debrief_end_2"
     },
     {
       "id": "end_3",
@@ -112,26 +112,62 @@
       "teks": "Naomi kelelahan, nilai ulangannya turun, dan uang sakunya habis sebelum akhir bulan. Ia sudah mengikuti semua tren, tapi tetap merasa tertinggal.",
       "deskripsiVisual": "Naomi kelelahan di meja, kertas ulangan bernilai rendah, dompet kosong, HP penuh notifikasi",
       "syarat": {},
-      "debriefId": "debrief_nat_fomo"
+      "debriefId": "debrief_end_3"
     }
   ],
   "debrief": [
     {
-      "id": "debrief_nat_fomo",
-      "refleksi": "Keputusan mana yang paling memengaruhi indikator Naomi? Kapan kamu pernah merasakan hal yang sama seperti Naomi?",
+      "id": "debrief_end_1",
+      "refleksi": "Keputusan mana yang paling membantu Naomi tetap tenang dan fokus? Kebiasaan baik apa yang sudah kamu lakukan mirip seperti Naomi?",
       "pertanyaanRefleksi": [
-        "Keputusan mana yang paling memengaruhi indikator Naomi?",
+        "Keputusan mana yang paling membantu Naomi tetap tenang dan fokus?",
+        "Kebiasaan baik apa yang sudah kamu lakukan mirip seperti Naomi?"
+      ],
+      "tandaBahaya": [
+        "Merasa harus selalu online agar tidak tertinggal dari teman",
+        "Mulai lengah mematikan notifikasi saat sedang lelah atau sibuk",
+        "Memaksakan ikut semua ajakan walau prioritas belum selesai"
+      ],
+      "tips": [
+        "Pertahankan jadwal fokus tanpa HP saat belajar dan sebelum tidur",
+        "Tetap jujur pada teman soal batas waktu dan uang sakumu",
+        "Luangkan waktu istirahat agar keseimbangan tetap terjaga minggu depan"
+      ]
+    },
+    {
+      "id": "debrief_end_2",
+      "refleksi": "Bagian mana yang sudah berhasil Naomi atur dengan baik? Pemicu FOMO mana yang masih sempat membuat Naomi goyah?",
+      "pertanyaanRefleksi": [
+        "Bagian mana yang sudah berhasil Naomi atur dengan baik?",
+        "Pemicu FOMO mana yang masih sempat membuat Naomi goyah?"
+      ],
+      "tandaBahaya": [
+        "Menunda PR tapi tetap meletakkan HP di samping buku",
+        "Sesekali masih membandingkan nilai dengan hasil teman di grup kelas",
+        "Tergoda promo atau ajakan tren saat anggaran belum dicatat"
+      ],
+      "tips": [
+        "Jauhkan HP dari meja belajar dan cek notifikasi pada jam istirahat",
+        "Fokus membandingkan nilaimu dengan progresmu sendiri sebelumnya",
+        "Tulis daftar kebutuhan sebelum jalan agar uang saku tetap aman"
+      ]
+    },
+    {
+      "id": "debrief_end_3",
+      "refleksi": "Keputusan mana yang paling menguras perhatian, tenaga, atau uang saku Naomi? Kapan kamu pernah merasakan hal yang sama seperti Naomi?",
+      "pertanyaanRefleksi": [
+        "Keputusan mana yang paling menguras perhatian, tenaga, atau uang saku Naomi?",
         "Kapan kamu pernah merasakan hal yang sama seperti Naomi?"
       ],
       "tandaBahaya": [
-        "Membuka HP setiap ada notifikasi, walau sedang belajar",
-        "Merasa cemas setelah membandingkan nilai dengan teman",
-        "Membeli barang karena takut ketinggalan tren"
+        "Membuka HP setiap ada notifikasi, walau sedang belajar atau menjelang ulangan",
+        "Merasa cemas dan tertinggal setelah membandingkan nilai dengan teman",
+        "Langsung membeli barang viral karena takut kehabisan tanpa cek kebutuhan"
       ],
       "tips": [
-        "Aktifkan mode fokus saat belajar dan pilah notifikasi yang penting",
-        "Bandingkan nilaimu dengan hasilmu sendiri sebelumnya",
-        "Catat kebutuhan sebelum belanja dan sisihkan uang untuk tabungan"
+        "Mulai dari satu kebiasaan kecil: aktifkan mode fokus 30 menit saat belajar",
+        "Tunda membeli barang keinginan minimal 24 jam sebelum memutuskan",
+        "Ajak teman belajar bareng atau cerita jujur saat kamu merasa kewalahan"
       ]
     }
   ]
