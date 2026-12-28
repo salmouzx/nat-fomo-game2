@@ -54,3 +54,12 @@ Tambahkan `?qa=1` di URL (contoh: `http://localhost:5173/?qa=1`) untuk:
 ## Deploy
 
 Hubungkan repo ke Vercel dengan preset Vite, build command `npm run build`, dan output directory `dist`.
+
+- **URL Gim (Vercel):** _menyusul setelah deploy_
+- **Peta Fitur (Google Sheets):** _menyusul setelah link dibagikan_
+
+## Daftar Berkas Audio dari LD (`public/assets/audio/`)
+
+Menunggu berkas MP3 bebas royalti dari LD (SFX maks 100 KB, BGM loop maks 1 MB):
+- **BGM (4):** `g2_bgm_menu.mp3`, `g2_bgm_rumah.mp3`, `g2_bgm_sekolah.mp3`, `g2_bgm_ruang_publik.mp3`
+- **SFX (12):** `g2_sfx_klik.mp3`, `g2_sfx_naik.mp3`, `g2_sfx_turun.mp3`, `g2_sfx_notif.mp3`, `g2_sfx_pilih.mp3`, `g2_sfx_kunci.mp3`, `g2_sfx_benar.mp3`, `g2_sfx_salah.mp3`, `g2_sfx_kasir.mp3`, `g2_sfx_koin.mp3`, `g2_sfx_simpan.mp3`, `g2_sfx_bel.mp3`
